@@ -62,10 +62,9 @@ test('mobile-web 客户接洽真实化：登记诉求 → 刷新 → 记录仍�
   await page.waitForTimeout(4000);
   await page.getByRole('button', { name: '登记诉求' }).first().click();
   await page.waitForTimeout(1500);
-  await page.locator('.ant-modal input').first().fill(title);
-  // 点 Modal 保存（okText=保存，antd 会渲染为 保 存）
-  const saveBtn = page.locator('.ant-modal-footer button.ant-btn-primary');
-  await saveBtn.click();
+  // 全屏表单（移动端惯例：右上角添加 → 全屏单页表单 → 右上角保存）
+  await page.getByPlaceholder('如：希望评估胜诉可能并出方案').fill(title);
+  await page.getByRole('button', { name: '保存' }).click();
   // 保存后出现在列表
   await expect(page.locator('body')).toContainText(title, { timeout: 10000 });
   // 刷新 → 重新进 → 记录仍在（真实后端持久化证据）
