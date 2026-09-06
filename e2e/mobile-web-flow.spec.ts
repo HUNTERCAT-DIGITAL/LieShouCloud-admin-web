@@ -53,3 +53,23 @@ test('mobile-web 摘要卡直通 → 阶段工作页', async ({ page }) => {
   // 应跳到阶段工作页（/cases/12/stage/CLIENT_MEETING · 客户接洽模块）
   await expect(page).toHaveURL(/\/cases\/12\/stage\//, { timeout: 10000 });
 });
+
+test('mobile-web 客户接洽真实化：登记诉求 → 刷新 → 记录仍在（V55 后端持久化）', async ({ page }) => {
+  await login(page);
+  const title = `e2e诉求-${Date.now()}`;
+  // 直通客户接洽（/cases/12/stage/CLIENT_MEETING · IntakeModule）
+  await page.goto(`${BASE}/cases/12/stage/CLIENT_MEETING`);
+  await page.waitForTimeout(4000);
+  await page.getByRole('button', { name: '登记诉求' }).first().click();
+  await page.waitForTimeout(1500);
+  await page.locator('.ant-modal input').first().fill(title);
+  // 点 Modal 保存（okText=保存，antd 会渲染为 保 存）
+  const saveBtn = page.locator('.ant-modal-footer button.ant-btn-primary');
+  await saveBtn.click();
+  // 保存后出现在列表
+  await expect(page.locator('body')).toContainText(title, { timeout: 10000 });
+  // 刷新 → 重新进 → 记录仍在（真实后端持久化证据）
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(4000);
+  await expect(page.locator('body')).toContainText(title, { timeout: 15000 });
+});
