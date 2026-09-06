@@ -105,6 +105,8 @@ export default function App() {
   const edition = getEdition();
   const extraRoutes = edition.extraRoutes ?? [];
   const useConsole = shouldUseConsole(edition);
+  // Edition 注入业务壳（缺省 ConsoleLayout；客户可覆盖如 legalmind 三空间 SpaceShell）
+  const BusinessShell = edition.layout ?? ConsoleLayout;
   const fallbackPath = edition.homePath ?? '/home';
 
   // 工作台/首页：客户可注入 path='/' 或 '/home' 覆盖骨架 HomePage（仅非 standalone）
@@ -169,7 +171,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           {/* 系统设置：独立壳（自带顶栏+侧栏），不走业务 ConsoleLayout */}
           <Route path="settings" element={<SettingsPage />} />
-          {useConsole ? <Route element={<ConsoleLayout />}>{layoutChildren}</Route> : layoutChildren}
+          {useConsole ? <Route element={<BusinessShell />}>{layoutChildren}</Route> : layoutChildren}
         </Route>
         {standaloneRoutes.map((r) => (
           <Route

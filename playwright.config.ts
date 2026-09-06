@@ -18,7 +18,7 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   webServer: {
-    command: 'npx vite --port 21300 --strictPort',
+    command: 'VITE_PROXY_TARGET=http://127.0.0.1:9061 npx vite --port 21300 --strictPort',
     url: 'http://localhost:21300',
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
