@@ -71,4 +71,15 @@ test('mobile-web 客户接洽真实化：登记诉求 → 刷新 → 记录仍�
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForTimeout(4000);
   await expect(page.locator('body')).toContainText(title, { timeout: 15000 });
+  // 点诉求卡 → 全屏详情单页（移动端惯例）
+  await page.getByText(title, { exact: true }).first().click();
+  await page.waitForTimeout(1200);
+  await expect(page.locator('body')).toContainText('诉求详情', { timeout: 5000 });
+  await expect(page.getByText('诉求详情 / 背景', { exact: true })).toBeVisible({ timeout: 3000 });
+  // 详情页删除（modal 确认）→ 返回列表 + 记录消失（清理 e2e 数据）
+  await page.getByRole('button', { name: '删除诉求' }).click();
+  await page.waitForTimeout(800);
+  await page.locator('.ant-modal-confirm .ant-btn-dangerous').click();
+  await page.waitForTimeout(2500);
+  await expect(page.locator('body')).not.toContainText(title, { timeout: 8000 });
 });
