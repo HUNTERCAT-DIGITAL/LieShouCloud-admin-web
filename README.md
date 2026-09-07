@@ -13,7 +13,7 @@
 ## 技术栈
 
 - Vite 6 + React 19 + TypeScript(strict)+ antd 5.22 + ProComponents 2.8
-- 共享层 `@lieshoucloud/{contract-api,contract-types,contract-config,ui,core-web}` 经 `open/` submodule 挂载 [lieshou-cloud-web](https://github.com/HUNTERCAT-DIGITAL/lieshou-cloud-web)
+- 共享层 `@lieshoucloud/{contract-api,contract-types,contract-config,ui,core-web}` 经 `open/` submodule 挂载 [lieshou-cloud-web](https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud-web)
 
 ## 功能
 
@@ -26,13 +26,13 @@
 ## 快速开始
 
 ```bash
-git clone git@github.com:HUNTERCAT-DIGITAL/lieshou-admin-web.git
+git clone ssh://git@gitlab.ts.huntercat.cn:2222/huntercat-digital/lieshou-app-admin-web.git
 git submodule update --init --recursive   # 拉 open/(lieshou-cloud-web 共享包)
 pnpm install
 pnpm dev                                  # Vite,默认 5173
 ```
 
-配套后端:[lieshou-cloud](https://github.com/HUNTERCAT-DIGITAL/lieshou-cloud)(开源底座,gateway/auth/user/admin/approval)。
+配套后端:[lieshou-cloud](https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud)(开源底座,gateway/auth/user/admin/approval)。
 
 ## 脚本
 
@@ -64,10 +64,10 @@ pnpm dev                                  # Vite,默认 5173
 
 ## 关联仓库
 
-- 共享层(开源):`HUNTERCAT-DIGITAL/lieshou-cloud-web`
-- 后端底座(开源):`HUNTERCAT-DIGITAL/lieshou-cloud`
+- 共享层(开源):`https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud-web`
+- 后端底座(开源):`https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud`
 - 其他端(开源):`lieshou-cloud-desktop` · `lieshou-cloud-mobile` · `lieshou-cloud-mini-program`
-- 商业主仓:`HUNTERCAT-DIGITAL/lieshou-cloud-pro`
+- 商业主仓:`https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud-pro`
 
 ## License
 
