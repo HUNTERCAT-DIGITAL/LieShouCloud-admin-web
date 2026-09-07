@@ -1,0 +1,27 @@
+# GitLab CI —— 由 .github/workflows/ci.yml 平移（GitHub → 内网 GitLab 迁移）
+# ⚠️ 前置条件：
+#   1. GitLab 实例有可用的 runner（本机 wxf-dev shell，无 tag，job 不设 tags）
+#   2. runner 需能访问内网 GitLab（嵌套 submodule open/* 经 GIT_SUBMODULE_STRATEGY 递归拉取）
+#   3. runner 网络可达 npmmirror registry（pnpm install）
+stages:
+  - test
+
+frontend:
+  stage: test
+  # tags: 本机 runner（wxf-dev shell）无 tag，不设 tags 即可被接取
+  timeout: 30m
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
+    # 不用 GitLab CI cache：self-hosted runner 本地已有全局 pnpm store，
+    # 缓存打包/解包反而慢且可能触发上传故障（对齐历史结论，见 ae0feb0）
+  script:
+    - corepack enable && corepack prepare pnpm@9.12.0 --activate
+    - pnpm install --frozen-lockfile
+    - pnpm run typecheck
+    - pnpm run build
+    - pnpm run lint
+    - pnpm run test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "dev"'
