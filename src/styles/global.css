@@ -137,6 +137,14 @@ body {
   text-decoration: underline;
 }
 
+/* 注册入口行（2026-09 · edition.login.registerPath 展示） */
+.login-register-row {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
 .login-code-row {
   display: flex;
   gap: 8px;

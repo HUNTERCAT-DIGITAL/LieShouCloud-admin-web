@@ -299,6 +299,19 @@ export default function LoginPage() {
           {mode === 'password' ? '登 录' : '验证码登录'}
         </Button>
 
+        {edition.login?.registerPath && (
+          <p className="login-register-row">
+            还没有账号？
+            <button
+              type="button"
+              className="login-forgot-link"
+              onClick={() => navigate(edition.login!.registerPath!)}
+            >
+              注册账号
+            </button>
+          </p>
+        )}
+
       </form>
 
       {entering && (
