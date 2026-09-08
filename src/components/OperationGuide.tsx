@@ -105,6 +105,8 @@ export default function OperationGuide() {
                     ghost
                     onClick={() => {
                       setOpen(false);
+                      // actionPath 由客户包 extraRoutes 配置保证存在（配了 actionLabel 必有 actionPath）
+                      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
                       navigate(s.actionPath!);
                     }}
                   >

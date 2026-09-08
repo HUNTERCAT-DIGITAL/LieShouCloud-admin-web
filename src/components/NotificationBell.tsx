@@ -74,7 +74,7 @@ export default function NotificationBell() {
     refreshCount();
     const t = setInterval(refreshCount, 30_000);
     return () => clearInterval(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // 依赖已穷尽：unavailable 提前 return 后仍须保留轮询清理；legalMode 切换时重建定时器
   }, [unavailable, legalMode]);
 
   const openList = () => {
