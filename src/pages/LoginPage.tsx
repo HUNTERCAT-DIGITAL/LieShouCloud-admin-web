@@ -1,7 +1,7 @@
 /**
  * 管理后台 · 登录页（端自身骨架 · 登录态来自 core-web useAuthStore）.
  *
- * 三种能力：密码登录（记住密码）/ 短信验证码登录 / 忘记密码（短信验证码重置）。
+ * 能力：密码登录（记住密码）/ 短信验证码登录 / 忘记密码（短信验证码重置）/ 注册账号（内嵌 tab · edition.login.registerPath + 客户包 RegisterForm）。
  * 单租户部署（login.hideTenantInput）隐藏租户框，固定 edition.tenantCode。
  */
 import { useEffect, useMemo, useState, type ComponentType, type FormEvent } from 'react';
