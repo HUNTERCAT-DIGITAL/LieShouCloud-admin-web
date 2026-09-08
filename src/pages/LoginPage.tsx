@@ -4,7 +4,7 @@
  * 三种能力：密码登录（记住密码）/ 短信验证码登录 / 忘记密码（短信验证码重置）。
  * 单租户部署（login.hideTenantInput）隐藏租户框，固定 edition.tenantCode。
  */
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type ComponentType, type FormEvent } from 'react';
 import { Button, Input, Modal, Segmented, Spin } from 'antd';
 import { Navigate, useNavigate } from 'react-router-dom';
 import {
@@ -15,6 +15,19 @@ import {
 } from '@lieshoucloud/core-web';
 
 import { getEdition } from '../config/editions';
+
+// 客户注册表单模块（dwjk 等客户 edition 提供 RegisterForm；generic 无则 HAS_REGISTER_FORM=false，不启用注册 tab）
+// 与 ProjectSwitcher/SettingsPage 同款 glob 检测——动态加载消除编译期硬依赖，generic 构建无客户包仍可编译。
+// 注意相对路径：本文件位于 src/pages/，包仓库在其 ../../../packages（SettingsPage 同款）；
+// ProjectSwitcher 位于 src/components/ 用 ../packages。
+const REGISTER_FORM_MODULES = import.meta.glob('../../../packages/*/src/pages/RegisterForm*');
+const HAS_REGISTER_FORM = Object.keys(REGISTER_FORM_MODULES).length > 0;
+
+/** 客户包 RegisterForm 的结构化 props（跨仓无共享类型，按需最小契约） */
+interface RegisterFormProps {
+  onRegistered?: () => void;
+  subtitle?: string;
+}
 
 /** 记住密码（明文存 localStorage，仅「记住密码」勾选时） */
 const REMEMBER_KEY = 'lieshoucloud:remember';
@@ -44,7 +57,12 @@ export default function LoginPage() {
   const [tenantCode, setTenantCode] = useState(edition.tenantCode ?? 'default');
 
   // 登录模式
-  const [mode, setMode] = useState<'password' | 'sms'>('password');
+  const [mode, setMode] = useState<'password' | 'sms' | 'register'>('password');
+
+  // 注册 tab 开关：客户包存在 RegisterForm 且 edition.login.registerPath 非空（dwjk.extra.ts 注入 '/register'）
+  const registerEnabled = HAS_REGISTER_FORM && !!edition.login?.registerPath;
+  // 注册表单懒加载（动态 import；首次切到注册 tab 时加载，加载中 Spin）
+  const [RegisterFormCtor, setRegisterFormCtor] = useState<ComponentType<RegisterFormProps> | null>(null);
 
   // 记住密码
   const saved = useMemo(() => readRemember(), []);
@@ -81,7 +99,24 @@ export default function LoginPage() {
     return () => clearInterval(t);
   }, [forgotCountdown]);
 
+  // 切到注册 tab → 懒加载客户包 RegisterForm（无匹配模块/已加载则跳过）
+  useEffect(() => {
+    if (mode !== 'register' || RegisterFormCtor) return;
+    const path = Object.keys(REGISTER_FORM_MODULES)[0];
+    if (!path) return;
+    REGISTER_FORM_MODULES[path]()
+      .then((m) => setRegisterFormCtor((m as { default: ComponentType<RegisterFormProps> }).default))
+      .catch(() => {});
+  }, [mode, RegisterFormCtor]);
+
   if (isAuthenticated && !entering) return <Navigate to={edition.homePath ?? '/home'} replace />;
+
+  // 注册成功（RegisterForm 内部已 register + setSession 注册即登录）→ 与其它登录方式一致：
+  // entering 遮罩后落地 edition.homePath（无 URL 跳转到 /register，纯卡片内切 tab 完成）
+  function handleRegistered(): void {
+    setEntering(true);
+    window.setTimeout(() => navigate(edition.homePath ?? '/home', { replace: true }), 600);
+  }
 
   async function handlePasswordLogin(e: FormEvent): Promise<void> {
     e.preventDefault();
@@ -165,6 +200,44 @@ export default function LoginPage() {
     }
   }
 
+  const modeTabs = (
+    <Segmented
+      block
+      value={mode}
+      onChange={(v) => {
+        setMode(v as 'password' | 'sms' | 'register');
+        setError(null);
+      }}
+      options={
+        registerEnabled
+          ? [
+              { label: '密码登录', value: 'password' },
+              { label: '验证码登录', value: 'sms' },
+              { label: '注册账号', value: 'register' },
+            ]
+          : [
+              { label: '密码登录', value: 'password' },
+              { label: '验证码登录', value: 'sms' },
+            ]
+      }
+      style={{ marginBottom: 16 }}
+    />
+  );
+
+  // 租户输入框仅登录模式展示；注册表单自带固定租户占位（RegisterForm 内 tenantCode）
+  const tenantField = !hideTenantInput && (
+    <label className="field">
+      <span className="field-label">租户</span>
+      <input
+        className="field-input"
+        value={tenantCode}
+        onChange={(e) => setTenantCode(e.target.value)}
+        placeholder="租户编码"
+        autoComplete="organization"
+      />
+    </label>
+  );
+
   return (
     <div className="login-page">
       <button className="portal-link-top" type="button" onClick={() => navigate('/portal')}>
@@ -175,33 +248,23 @@ export default function LoginPage() {
         {edition.slogan && <p className="login-slogan">{edition.slogan}</p>}
       </div>
 
-      <form className="login-card" onSubmit={handlePasswordLogin}>
-        <Segmented
-          block
-          value={mode}
-          onChange={(v) => {
-            setMode(v as 'password' | 'sms');
-            setError(null);
-          }}
-          options={[
-            { label: '密码登录', value: 'password' },
-            { label: '验证码登录', value: 'sms' },
-          ]}
-          style={{ marginBottom: 16 }}
-        />
-
-        {!hideTenantInput && (
-          <label className="field">
-            <span className="field-label">租户</span>
-            <input
-              className="field-input"
-              value={tenantCode}
-              onChange={(e) => setTenantCode(e.target.value)}
-              placeholder="租户编码"
-              autoComplete="organization"
-            />
-          </label>
-        )}
+      {registerEnabled && mode === 'register' ? (
+        // 注册 tab：同卡片内嵌客户包 RegisterForm（懒加载，加载中 Spin；无 URL 跳转）
+        <div className="login-card">
+          {modeTabs}
+          {RegisterFormCtor ? (
+            <RegisterFormCtor onRegistered={handleRegistered} />
+          ) : (
+            <div style={{ display: 'flex', justifyContent: 'center', padding: '32px 0' }}>
+              <Spin />
+            </div>
+          )}
+        </div>
+      ) : (
+        // 登录/短信模式：外层 <form> 承载密码登录隐式提交；RegisterForm 自带 <form> 不可嵌套，故注册走独立分支
+        <form className="login-card" onSubmit={handlePasswordLogin}>
+          {modeTabs}
+          {tenantField}
 
         {mode === 'password' ? (
           <>
@@ -298,21 +361,8 @@ export default function LoginPage() {
         >
           {mode === 'password' ? '登 录' : '验证码登录'}
         </Button>
-
-        {edition.login?.registerPath && (
-          <p className="login-register-row">
-            还没有账号？
-            <button
-              type="button"
-              className="login-forgot-link"
-              onClick={() => navigate(edition.login!.registerPath!)}
-            >
-              注册账号
-            </button>
-          </p>
-        )}
-
-      </form>
+        </form>
+      )}
 
       {entering && (
         <div className="login-entering">
