@@ -105,7 +105,11 @@ export default function LoginPage() {
     const path = Object.keys(REGISTER_FORM_MODULES)[0];
     if (!path) return;
     REGISTER_FORM_MODULES[path]()
-      .then((m) => setRegisterFormCtor((m as { default: ComponentType<RegisterFormProps> }).default))
+      .then((m) => {
+        const Ctor = (m as { default?: ComponentType<RegisterFormProps> } | null)?.default;
+        // 空值防御：模块缺 default / 加载异常产物时不置入，保持 Spin 分支（避免渲染期未知组件）
+        if (Ctor) setRegisterFormCtor(() => Ctor);
+      })
       .catch(() => {});
   }, [mode, RegisterFormCtor]);
 
