@@ -10,6 +10,10 @@
  *
  * 非平台超管（TENANT_ADMIN 等）进入：租户 API 403 → 隐藏租户列/筛选，
  * 仅能维护本租户（若 listUsers 无租户头亦 403，展示权限提示）。
+ *
+ *   - 角色授予（2026-09-09 加固）：下拉仅列出调用者可授予的角色（PLATFORM_ADMIN 全部；
+ *     TENANT_ADMIN 仅租户域）；目标用户持有平台域角色且调用者非平台管理员 → 角色字段只读，
+ *     资料字段仍可保存（roles 原样回传，后端集合相等放行）。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { App, Alert, Form, Input, Modal, Select, Tag, Typography } from 'antd';
@@ -25,6 +29,7 @@ import {
 
 import { useAuthStore } from '@lieshoucloud/core-web';
 import { createUser, listRoles, listTenants, listUsers, updateUser } from '@lieshoucloud/core-web';
+import { assignableRoles, holdsNonAssignableRole, isPlatformAdmin } from './rolePolicy';
 import { STATUS_META } from '@lieshoucloud/contract-types/business/user';
 import type { Role } from '@lieshoucloud/contract-types/business/role';
 import type { Tenant } from '@lieshoucloud/contract-types/business/tenant';
@@ -62,7 +67,7 @@ export default function UsersPage() {
   const { message } = App.useApp();
   const actionRef = useRef<ActionType | undefined>(undefined);
   const currentUser = useAuthStore((s) => s.user);
-  const isPlatform = (currentUser?.roles ?? []).includes('PLATFORM_ADMIN');
+  const isPlatform = isPlatformAdmin(currentUser?.roles);
 
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
@@ -100,14 +105,19 @@ export default function UsersPage() {
     [tenants],
   );
 
+  /** 角色下拉仅列出当前调用者可授予的角色（2026-09-09 加固；后端仍强制校验） */
   const roleOptions = useMemo(
     () =>
-      roles.map((r) => ({
+      assignableRoles(roles, currentUser?.roles).map((r) => ({
         label: `${r.name}（${r.code}）`,
         value: r.code,
       })),
-    [roles],
+    [roles, currentUser],
   );
+
+  /** 被编辑对象是否持有调用者不可授予的角色（平台域）→ 角色字段只读 */
+  const rolesReadonly =
+    !!editing && holdsNonAssignableRole(editing.roles, roles, currentUser?.roles);
 
   const tenantCell = (tenantId: number | undefined) => {
     const t = tenantId !== null && tenantId !== undefined ? tenantMap.get(tenantId) : undefined;
@@ -297,6 +307,12 @@ export default function UsersPage() {
           mode="multiple"
           options={roleOptions}
           rules={[{ required: true, message: '请选择角色' }]}
+          fieldProps={{ disabled: rolesReadonly }}
+          extra={
+            rolesReadonly
+              ? '该用户持有平台级角色，仅平台管理员可调整其角色；资料字段仍可修改'
+              : undefined
+          }
         />
         <ProFormSelect
           name="status"
