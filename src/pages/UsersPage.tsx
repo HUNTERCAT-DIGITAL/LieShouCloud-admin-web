@@ -12,7 +12,7 @@
  * 仅能维护本租户（若 listUsers 无租户头亦 403，展示权限提示）。
  *
  *   - 角色授予（2026-09-09 加固）：下拉仅列出调用者可授予的角色（PLATFORM_ADMIN 全部；
- *     TENANT_ADMIN 仅租户域）；目标用户持有平台域角色且调用者非平台管理员 → 角色字段只读，
+ *     TENANT_ADMIN 仅租户域）；目标用户持有调用者不可授予的角色（如平台级/字典缺失）→ 角色字段只读，
  *     资料字段仍可保存（roles 原样回传，后端集合相等放行）。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -310,7 +310,7 @@ export default function UsersPage() {
           fieldProps={{ disabled: rolesReadonly }}
           extra={
             rolesReadonly
-              ? '该用户持有平台级角色，仅平台管理员可调整其角色；资料字段仍可修改'
+              ? '该用户当前角色不可由您调整（仅平台管理员可调整）；资料字段仍可修改'
               : undefined
           }
         />
