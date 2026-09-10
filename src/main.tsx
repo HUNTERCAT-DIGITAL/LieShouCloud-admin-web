@@ -19,6 +19,7 @@ import App from './App';
 import AppErrorBoundary from './components/AppErrorBoundary';
 import { getEdition } from './config/editions';
 import { readThemeColor } from './config/themePresets';
+import { initTelemetry } from './telemetry';
 import './styles/global.css';
 
 // —— contract-api 模块级单例配置（客户包 dwjk/api 等走模块级 request 需要；ApiPort 走实例不受影响）——
@@ -95,6 +96,14 @@ configureCore({
 
 // core-web auth store：端口注入后显式恢复会话
 void useAuthStore.persist.rehydrate();
+
+// 错误上报（未配 VITE_SENTRY_DSN 时为 no-op，本地开发零影响）
+// tenant 作为动态标签注入，按登录态实时取值（切换租户后自动跟随）
+initTelemetry({
+  getTags: () => ({
+    tenant: useAuthStore.getState().user?.tenantCode ?? 'anonymous',
+  }),
+});
 
 // 运行时按版别设置文档标题
 const edition = getEdition();

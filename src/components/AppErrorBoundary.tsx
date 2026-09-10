@@ -12,6 +12,8 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Button, Result, Typography } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 
+import { captureError } from '@lieshoucloud/core-web';
+
 interface Props {
   children: ReactNode;
 }
@@ -40,8 +42,12 @@ export default class AppErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    // 上报/留痕（生产可接监控）
     console.error('[AppErrorBoundary]', error, info.componentStack);
+    captureError(error, {
+      source: 'boundary',
+      componentStack: info.componentStack ?? null,
+      route: window.location.pathname,
+    });
   }
 
   private reload = () => {
