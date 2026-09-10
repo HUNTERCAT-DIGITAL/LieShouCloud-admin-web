@@ -390,7 +390,7 @@ export default function UsersPage() {
             label="手机号"
             rules={[{ pattern: /^1\d{10}$/, message: '请输入 11 位手机号' }]}
           >
-            <Input placeholder="选填，用于登录验证码/告警短信" maxLength={11} />
+            <Input placeholder="选填，用于登录验证码/通知短信" maxLength={11} />
           </Form.Item>
           <Form.Item
             name="password"

@@ -140,13 +140,13 @@ export default function ProfilePage() {
             name="phone"
             label={
               <span>
-                <MobileOutlined /> 手机号（告警短信接收人）
+                <MobileOutlined /> 手机号（通知短信接收人）
               </span>
             }
             rules={[
               { pattern: /^1\d{10}$/, message: '请输入 11 位手机号' },
             ]}
-            extra="规则命中告警后，短信将发送到该手机号"
+            extra="系统通知短信将发送到该手机号"
           >
             <Input placeholder="如 13800000000" maxLength={11} />
           </Form.Item>
@@ -158,7 +158,7 @@ export default function ProfilePage() {
           </Button>
         </Form>
         <Typography.Paragraph type="secondary" style={{ marginTop: 16, marginBottom: 0 }}>
-          提示：手机号是值班告警短信的接收地址，请保持为本人可用的号码。
+          提示：手机号用于接收登录验证码与通知短信，请保持为本人可用的号码。
         </Typography.Paragraph>
       </Card>
     </PageContainer>
