@@ -39,6 +39,9 @@ export default defineConfig({
       { find: /^@lieshoucloud\/charts($|\/)/, replacement: path.resolve(__dirname, 'open/charts/src') + '$1' },
       // 设备激活二维码：dwjk 包不在 workspace，qrcode.react 显式 alias 到顶层软链（同 react-router-dom 处理）
       { find: 'qrcode.react', replacement: path.resolve(__dirname, 'node_modules/qrcode.react') },
+      // 注册设备扫码（客户包不在 workspace → 显式 alias 到端内顶层软链）
+      { find: '@zxing/browser', replacement: path.resolve(__dirname, 'node_modules/@zxing/browser') },
+      { find: '@zxing/library', replacement: path.resolve(__dirname, 'node_modules/@zxing/library') },
       // 报表导出 Excel：同 qrcode.react 处理
       { find: 'xlsx', replacement: path.resolve(__dirname, 'node_modules/xlsx') },
       { find: '@lieshoucloud/i18n', replacement: path.resolve(__dirname, 'open/i18n/src') },
