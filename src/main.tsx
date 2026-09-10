@@ -6,7 +6,7 @@ import zhCN from 'antd/locale/zh_CN';
 import dayjs from 'dayjs';
 import 'dayjs/locale/zh-cn';
 
-import { configureCore, useAuthStore } from '@lieshoucloud/core-web';
+import { configureCore, installDevPanel, useAuthStore } from '@lieshoucloud/core-web';
 import {
   createApiClient,
   setAccessTokenProvider,
@@ -122,3 +122,6 @@ ReactDOM.createRoot(rootEl).render(
     </ConfigProvider>
   </React.StrictMode>,
 );
+
+// 开发者悬浮面板（构建信息 / 本次变更 / 环境探针）：dev 默认开，生产需 VITE_DEV_PANEL=1
+installDevPanel({ enabled: import.meta.env.DEV || import.meta.env.VITE_DEV_PANEL === '1' });
