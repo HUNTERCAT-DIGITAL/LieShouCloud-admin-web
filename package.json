@@ -25,6 +25,8 @@
     "@lieshoucloud/core-web": "workspace:*",
     "@lieshoucloud/i18n": "workspace:*",
     "@sentry/react": "^10.74.0",
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
     "antd": "5.22.0",
     "dayjs": "~1.11.13",
     "qrcode.react": "^4.2.0",

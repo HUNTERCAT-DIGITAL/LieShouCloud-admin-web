@@ -16,6 +16,7 @@ import {
   CloseOutlined,
   FileTextOutlined,
   InfoCircleOutlined,
+  MessageOutlined,
   ProjectOutlined,
   SettingOutlined,
   TeamOutlined,
@@ -29,7 +30,7 @@ import AboutPage from './AboutPage';
 
 const { Sider, Content } = Layout;
 
-type SettingsKey = 'projects' | 'users' | 'notifications' | 'theme' | 'about' | 'changelog';
+type SettingsKey = 'projects' | 'users' | 'notifications' | 'sms' | 'theme' | 'about' | 'changelog';
 
 /**
  * 客户 industry 页可选匹配（dwjk 等客户包带 industry/pages/*；haizan 等无则隐藏对应菜单）。
@@ -40,13 +41,15 @@ const INDUSTRY_MODULES = import.meta.glob('../../../packages/*/src/industry/page
 const HAS_INDUSTRY_PAGES = Object.keys(INDUSTRY_MODULES).length > 0;
 
 /** 懒加载客户 industry 页：从 glob 结果按文件名取模块（避免静态 import 触发 tsc 解析 dwjk 路径） */
-function lazyIndustry(leaf: 'Projects' | 'Changelog') {
+function lazyIndustry(leaf: 'Projects' | 'Changelog' | 'SmsSettings') {
   const path = Object.keys(INDUSTRY_MODULES).find((p) => p.endsWith(`/${leaf}.tsx`));
   if (!path) return null;
   return lazy(INDUSTRY_MODULES[path] as () => Promise<{ default: React.ComponentType }>);
 }
 const ProjectsPage = lazyIndustry('Projects');
 const ChangelogPage = lazyIndustry('Changelog');
+// 告警短信总闸（2026-09-11 · 客户包 industry/pages/SmsSettings.tsx；dwjk 有 → 显示，无则隐）
+const SmsSettingsPage = lazyIndustry('SmsSettings');
 
 const MENU_ITEMS = [
   ...(HAS_INDUSTRY_PAGES
@@ -57,6 +60,7 @@ const MENU_ITEMS = [
     : []),
   { key: 'theme' as const, icon: <BgColorsOutlined />, label: '主题色' },
   { key: 'notifications' as const, icon: <BellOutlined />, label: '通知管理' },
+  { key: 'sms' as const, icon: <MessageOutlined />, label: '短信通知' },
   { key: 'users' as const, icon: <TeamOutlined />, label: '用户管理' },
   { key: 'about' as const, icon: <InfoCircleOutlined />, label: '关于' },
 ];
@@ -67,6 +71,7 @@ function initialTab(search: URLSearchParams): SettingsKey {
   return t === 'changelog' ? 'changelog'
     : t === 'theme' ? 'theme'
     : t === 'notifications' ? 'notifications'
+    : t === 'sms' ? 'sms'
     : t === 'users' ? 'users'
     : t === 'about' ? 'about'
     : HAS_INDUSTRY_PAGES ? 'projects' : 'users';
@@ -88,6 +93,12 @@ export default function SettingsPage() {
         ) : null;
       case 'notifications':
         return <NotificationsPage />;
+      case 'sms':
+        return SmsSettingsPage ? (
+          <Suspense fallback={<Spin style={{ display: 'block', margin: '40px auto' }} />}>
+            <SmsSettingsPage />
+          </Suspense>
+        ) : null;
       case 'changelog':
         return ChangelogPage ? (
           <Suspense fallback={<Spin style={{ display: 'block', margin: '40px auto' }} />}>
