@@ -3,11 +3,12 @@
  *
  * 左侧：系统信息（版本/技术栈/后端状态/操作）；右侧：近期更新时间线。
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Badge, Button, Card, Col, Descriptions, Row, Space, Tag, Timeline, Typography } from 'antd';
 import { CheckCircleOutlined, CloseCircleOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { useAuthStore } from '@lieshoucloud/core-web';
+import { buildVersionLabel, describePlatform, fetchBuildInfo, useAuthStore } from '@lieshoucloud/core-web';
+import type { BuildInfo } from '@lieshoucloud/core-web';
 
 import { getEdition } from '../config/editions';
 
@@ -50,6 +51,17 @@ export default function AboutPage() {
   const fetchMe = useAuthStore((s) => s.fetchMe);
   const logout = useAuthStore((s) => s.logout);
   const [check, setCheck] = useState<CheckState>({ loading: false, ok: false, message: '' });
+  // 构建信息（build-info.json）：显示真实构建版本/平台（无则回退客户 changelog 版本）
+  const [buildInfo, setBuildInfo] = useState<BuildInfo | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void fetchBuildInfo().then((v) => {
+      if (alive) setBuildInfo(v);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const runCheck = useCallback(async () => {
     setCheck({ loading: true, ok: false, message: '' });
@@ -97,7 +109,7 @@ export default function AboutPage() {
                 <Descriptions.Item label="当前版本">
                   <Space size={8}>
                     <Tag color="blue" style={{ fontSize: 14, padding: '2px 10px' }}>
-                      v{CURRENT_VERSION}
+                      {buildVersionLabel(buildInfo, CURRENT_VERSION)}
                     </Tag>
                     <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                       {latest?.date}
@@ -107,6 +119,7 @@ export default function AboutPage() {
                 <Descriptions.Item label="最新更新">
                   <Typography.Text style={{ fontSize: 13 }}>{latest?.title}</Typography.Text>
                 </Descriptions.Item>
+                <Descriptions.Item label="平台">{describePlatform('管理后台')}</Descriptions.Item>
                 <Descriptions.Item label="技术栈">
                   Vite 6 + React 19 + Ant Design 5 · Java 21 + Spring Boot 3.5
                 </Descriptions.Item>
