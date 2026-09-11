@@ -58,7 +58,9 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    sourcemap: false,
+    // 2026-09-10：开 sourcemap 供 Sentry 还原堆栈。
+    // ⚠️ 发布前必须删除 .map（deploy/ci/upload-sourcemaps.sh 上传后即删），否则源码会随产物下发。
+    sourcemap: true,
     // 保留旧 chunk：新构建不清空 dist，避免已缓存的旧主 bundle 引用旧 chunk 时
     // 动态导入 404（Failed to fetch dynamically imported module）；旧文件按需手动清理
     emptyOutDir: false,
