@@ -1,7 +1,23 @@
 import path from 'node:path';
 
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+import { appendConnectSrc, sentryOriginFromDsn } from './src/build/sentryCsp';
+
+/**
+ * 把 Sentry ingest origin 注入 index.html 的 CSP connect-src。
+ * 不注入时 @sentry 的 envelope 会被 CSP 拒绝（异常一条都到不了 Sentry）——
+ * 实测见 src/build/sentryCsp.ts 的模块注释。origin 从 VITE_SENTRY_DSN 推导，
+ * 未配 DSN 的环境（本地 dev / 未接入版别）零变化。
+ */
+function injectSentryCsp(): Plugin {
+  const origin = sentryOriginFromDsn(process.env.VITE_SENTRY_DSN);
+  return {
+    name: 'inject-sentry-csp',
+    transformIndexHtml: (html) => appendConnectSrc(html, origin),
+  };
+}
 
 // admin-web · 端自身最小骨架（React 化重建）
 // 客户聚合仓模式（2026-08 恢复）：客户包 @lieshoucloud/<client> 由客户仓
@@ -9,7 +25,7 @@ import { defineConfig } from 'vite';
 // 此处补充 Vite 运行时 alias（顺序：具体包在前，客户包正则兜底）。
 // 独立仓库（无客户仓）不 import 客户包，正则兜底不会命中，安全。
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), injectSentryCsp()],
   resolve: {
     alias: [
       { find: '@', replacement: path.resolve(__dirname, 'src') },
