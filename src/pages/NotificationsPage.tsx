@@ -92,8 +92,8 @@ export default function NotificationsPage() {
       search: false,
       render: (_, r) => r.userName,
     },
-    { title: '标题', dataIndex: 'title', width: 160, ellipsis: true },
-    { title: '内容', dataIndex: 'content', ellipsis: true, search: false, render: (_, r) => r.content ?? '—' },
+    { title: '标题', dataIndex: 'title', width: 160 },
+    { title: '内容', dataIndex: 'content', width: 240, search: false, render: (_, r) => r.content ?? '—' },
     {
       title: '状态',
       dataIndex: 'read',
@@ -219,7 +219,8 @@ export default function NotificationsPage() {
         headerTitle="通知列表（租户内全部 · 接收人/类型/状态筛选）"
         options={{ setting: { draggable: true, checkable: true } }}
         cardBordered
-        scroll={{ x: 1000 }}
+        // 1030 = 170+90+110+160+240+90+170（本表无无 width 列，口径见 dwjk spec §4.2）
+        scroll={{ x: 1030 }}
       />
       {/* 通知详情对话框（全局复用） */}
       <NotificationDetailModal
