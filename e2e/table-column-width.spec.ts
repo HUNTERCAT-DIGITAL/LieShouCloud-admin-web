@@ -11,6 +11,10 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
+// vite dev 冷启动时首次加载某些页面 chunk 可能超过 30s（实测 2 核机器上 /iot/products 冷启 30.1s）——
+// 放宽本套件超时；断言的宽度/裁切口径不变。
+test.describe.configure({ timeout: 90_000 });
+
 const LONG_TEXT = '通知（含短信）：GJXA 线缆节点温度超过阈值，请立即检查设备运行状态';
 
 async function mockApi(page: Page): Promise<void> {
