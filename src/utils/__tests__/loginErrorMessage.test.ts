@@ -20,9 +20,30 @@ describe('loginErrorMessage · code 优先', () => {
     );
   });
 
+  it('error 字段是通用包装码时，从 message 里识别真码（后端 handleBad 语义）', () => {
+    expect(loginErrorMessage(new AuthError('INVALID_CREDENTIALS', 'CODE_NOT_FOUND', 401))).toBe(
+      '验证码不存在或已失效',
+    );
+    expect(loginErrorMessage(new AuthError('INVALID_CREDENTIALS', 'ACCOUNT_DISABLED', 401))).toBe(
+      '账号已被禁用',
+    );
+  });
+
+  it('英文文案里没有错误码 token → 回退到 error 码', () => {
+    expect(
+      loginErrorMessage(new AuthError('INVALID_CREDENTIALS', 'Invalid username, phone or password', 401)),
+    ).toBe('账号或密码错误');
+  });
+
   it('SEND_TOO_FREQUENT → 忽略「上游业务错误：」前缀', () => {
     expect(
       loginErrorMessage(new ApiError('SEND_TOO_FREQUENT', '上游业务错误：SEND_TOO_FREQUENT', 400)),
+    ).toBe('发送过于频繁，请稍后再试');
+  });
+
+  it('「上游业务错误：<码>」包装也能识别（error 字段与真码不一致）', () => {
+    expect(
+      loginErrorMessage(new ApiError('INVALID_CREDENTIALS', '上游业务错误：SEND_TOO_FREQUENT', 400)),
     ).toBe('发送过于频繁，请稍后再试');
   });
 

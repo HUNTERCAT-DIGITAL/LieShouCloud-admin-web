@@ -37,8 +37,19 @@ const LOGIN_CODE_TO_I18N_KEY: Record<string, TranslationKey> = {
 /** 登录页错误 → 规范文案（code 命中 i18n；未命中回退通用解析） */
 export function loginErrorMessage(e: unknown): string {
   if (e instanceof ApiError || e instanceof AuthError) {
-    const key = LOGIN_CODE_TO_I18N_KEY[e.code];
+    const key = LOGIN_CODE_TO_I18N_KEY[resolveAuthCode(e)];
     if (key) return t(key);
   }
   return getErrorMessage(e);
+}
+
+/**
+ * 后端认证接口的 `error` 字段恒为通用包装码（如 INVALID_CREDENTIALS），
+ * 真正原因往往只出现在 `message`（裸码 `CODE_NOT_FOUND`、或 `上游业务错误：<码>`）。
+ * 故先从 message 中识别“已知错误码 token”，识别不到再退到 `error` 字段。
+ */
+function resolveAuthCode(e: ApiError | AuthError): string {
+  const tokens = e.message ? e.message.match(/\b[A-Z][A-Z0-9_]{3,}\b/g) : null;
+  const known = tokens?.find((code) => code in LOGIN_CODE_TO_I18N_KEY);
+  return known ?? e.code;
 }
