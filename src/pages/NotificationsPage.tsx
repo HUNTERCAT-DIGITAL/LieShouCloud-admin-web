@@ -219,7 +219,7 @@ export default function NotificationsPage() {
         headerTitle="通知列表（租户内全部 · 接收人/类型/状态筛选）"
         options={{ setting: { draggable: true, checkable: true } }}
         cardBordered
-        // 1030 = 170+90+110+160+240+90+170（本表无无 width 列，口径见 dwjk spec §4.2）
+        // 1030 = 170+90+110+160+240+90+170（本表所有列均有 width；口径见 docs/superpowers/specs/2026-09-12-table-column-layout-design.md §4.2）
         scroll={{ x: 1030 }}
       />
       {/* 通知详情对话框（全局复用） */}
