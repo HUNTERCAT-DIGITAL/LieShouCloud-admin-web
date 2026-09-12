@@ -14,7 +14,10 @@ import {
   useAuthStore,
 } from '@lieshoucloud/core-web';
 
+import { t } from '@lieshoucloud/i18n';
+
 import { getEdition } from '../config/editions';
+import { loginErrorMessage } from '../utils/loginErrorMessage';
 
 // 客户注册表单模块（dwjk 等客户 edition 提供 RegisterForm；generic 无则 HAS_REGISTER_FORM=false，不启用注册 tab）
 // 与 ProjectSwitcher/SettingsPage 同款 glob 检测——动态加载消除编译期硬依赖，generic 构建无客户包仍可编译。
@@ -90,13 +93,13 @@ export default function LoginPage() {
   // 倒计时（hooks 必须在 early return 之前，否则登录后 hooks 数量变化 → React 报错白屏）
   useEffect(() => {
     if (countdown <= 0) return;
-    const t = setInterval(() => setCountdown((c) => c - 1), 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setCountdown((c) => c - 1), 1000);
+    return () => clearInterval(timer);
   }, [countdown]);
   useEffect(() => {
     if (forgotCountdown <= 0) return;
-    const t = setInterval(() => setForgotCountdown((c) => c - 1), 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setForgotCountdown((c) => c - 1), 1000);
+    return () => clearInterval(timer);
   }, [forgotCountdown]);
 
   // 切到注册 tab → 懒加载客户包 RegisterForm（无匹配模块/已加载则跳过）
@@ -137,7 +140,7 @@ export default function LoginPage() {
       window.setTimeout(() => navigate(edition.homePath ?? '/home', { replace: true }), 600);
     } catch (err) {
       setEntering(false);
-      setError(err instanceof Error ? err.message : String(err));
+      setError(loginErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
@@ -150,7 +153,7 @@ export default function LoginPage() {
       await sendCode('SMS', phone.trim(), 'LOGIN');
       setCountdown(60);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(loginErrorMessage(err));
     }
   }
 
@@ -170,7 +173,7 @@ export default function LoginPage() {
       window.setTimeout(() => navigate(edition.homePath ?? '/home', { replace: true }), 600);
     } catch (err) {
       setEntering(false);
-      setError(err instanceof Error ? err.message : String(err));
+      setError(loginErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
@@ -183,7 +186,7 @@ export default function LoginPage() {
       await sendCode('SMS', forgotPhone.trim(), 'RESET_PASSWORD');
       setForgotCountdown(60);
     } catch (err) {
-      setForgotError(err instanceof Error ? err.message : String(err));
+      setForgotError(loginErrorMessage(err));
     }
   }
 
@@ -198,7 +201,7 @@ export default function LoginPage() {
       setForgotPassword('');
       setMode('password');
     } catch (err) {
-      setForgotError(err instanceof Error ? err.message : String(err));
+      setForgotError(loginErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
@@ -215,13 +218,13 @@ export default function LoginPage() {
       options={
         registerEnabled
           ? [
-              { label: '密码登录', value: 'password' },
-              { label: '验证码登录', value: 'sms' },
-              { label: '注册账号', value: 'register' },
+              { label: t('login.tab_password'), value: 'password' },
+              { label: t('login.tab_code'), value: 'sms' },
+              { label: t('login.tab_register'), value: 'register' },
             ]
           : [
-              { label: '密码登录', value: 'password' },
-              { label: '验证码登录', value: 'sms' },
+              { label: t('login.tab_password'), value: 'password' },
+              { label: t('login.tab_code'), value: 'sms' },
             ]
       }
       style={{ marginBottom: 16 }}
@@ -231,12 +234,12 @@ export default function LoginPage() {
   // 租户输入框仅登录模式展示；注册表单自带固定租户占位（RegisterForm 内 tenantCode）
   const tenantField = !hideTenantInput && (
     <label className="field">
-      <span className="field-label">租户</span>
+      <span className="field-label">{t('login.tenant')}</span>
       <input
         className="field-input"
         value={tenantCode}
         onChange={(e) => setTenantCode(e.target.value)}
-        placeholder="租户编码"
+        placeholder={t('login.tenant_placeholder')}
         autoComplete="organization"
       />
     </label>
@@ -245,7 +248,7 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <button className="portal-link-top" type="button" onClick={() => navigate('/portal')}>
-        前往门户
+        {t('login.portal_entry')}
       </button>
       <div className="login-brand">
         <h1 className="login-title">{edition.brandName}</h1>
@@ -273,24 +276,24 @@ export default function LoginPage() {
         {mode === 'password' ? (
           <>
             <label className="field">
-              <span className="field-label">账号</span>
+              <span className="field-label">{t('login.username_label')}</span>
               <input
                 className="field-input"
                 value={account}
                 onChange={(e) => setAccount(e.target.value)}
-                placeholder="用户名 / 手机号"
+                placeholder={t('login.username_placeholder')}
                 autoComplete="username"
                 required
               />
             </label>
             <label className="field">
-              <span className="field-label">密码</span>
+              <span className="field-label">{t('login.password')}</span>
               <input
                 className="field-input"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="密码"
+                placeholder={t('login.password_placeholder')}
                 autoComplete="current-password"
                 required
               />
@@ -302,7 +305,7 @@ export default function LoginPage() {
                   checked={remember}
                   onChange={(e) => setRemember(e.target.checked)}
                 />
-                记住密码
+                {t('login.remember')}
               </label>
               <button
                 type="button"
@@ -312,31 +315,31 @@ export default function LoginPage() {
                   setForgotError(null);
                 }}
               >
-                忘记密码？
+                {t('login.forgot')}
               </button>
             </div>
           </>
         ) : (
           <>
             <label className="field">
-              <span className="field-label">手机号</span>
+              <span className="field-label">{t('login.phone')}</span>
               <input
                 className="field-input"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="手机号"
+                placeholder={t('login.phone_placeholder')}
                 autoComplete="tel"
                 required
               />
             </label>
             <label className="field">
-              <span className="field-label">验证码</span>
+              <span className="field-label">{t('login.code')}</span>
               <div className="login-code-row">
                 <input
                   className="field-input"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  placeholder="6 位验证码"
+                  placeholder={t('login.code_placeholder')}
                   autoComplete="one-time-code"
                   required
                 />
@@ -346,7 +349,7 @@ export default function LoginPage() {
                   disabled={countdown > 0 || !phone.trim()}
                   onClick={() => void sendLoginCode()}
                 >
-                  {countdown > 0 ? `${countdown}s` : '获取验证码'}
+                  {countdown > 0 ? `${countdown}s` : t('login.send_code')}
                 </Button>
               </div>
             </label>
@@ -363,7 +366,7 @@ export default function LoginPage() {
           style={{ height: 44, fontSize: 16 }}
           onClick={mode === 'sms' ? () => void handleSmsLogin() : undefined}
         >
-          {mode === 'password' ? '登 录' : '验证码登录'}
+          {mode === 'password' ? t('login.submit') : t('login.tab_code')}
         </Button>
         </form>
       )}
@@ -371,29 +374,29 @@ export default function LoginPage() {
       {entering && (
         <div className="login-entering">
           <Spin size="large" />
-          <p>正在进入系统…</p>
+          <p>{t('login.entering')}</p>
         </div>
       )}
 
       {/* 忘记密码 */}
       <Modal
-        title="忘记密码"
+        title={t('forgot.title')}
         open={forgotOpen}
         onCancel={() => setForgotOpen(false)}
         onOk={() => void handleResetPassword()}
-        okText="重置密码"
+        okText={t('forgot.reset')}
         okButtonProps={{ loading: submitting, disabled: !forgotPassword }}
         destroyOnClose
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 8 }}>
           <Input
-            placeholder="手机号"
+            placeholder={t('forgot.phone')}
             value={forgotPhone}
             onChange={(e) => setForgotPhone(e.target.value)}
           />
           <div style={{ display: 'flex', gap: 8 }}>
             <Input
-              placeholder="6 位验证码"
+              placeholder={t('login.code_placeholder')}
               value={forgotCode}
               onChange={(e) => setForgotCode(e.target.value)}
             />
@@ -401,11 +404,11 @@ export default function LoginPage() {
               disabled={forgotCountdown > 0 || !forgotPhone.trim()}
               onClick={() => void sendForgotCode()}
             >
-              {forgotCountdown > 0 ? `${forgotCountdown}s` : '获取验证码'}
+              {forgotCountdown > 0 ? `${forgotCountdown}s` : t('login.send_code')}
             </Button>
           </div>
           <Input.Password
-            placeholder="新密码"
+            placeholder={t('forgot.new_password_placeholder')}
             value={forgotPassword}
             onChange={(e) => setForgotPassword(e.target.value)}
           />
