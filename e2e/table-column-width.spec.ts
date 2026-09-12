@@ -14,6 +14,7 @@ import { expect, test, type Page } from '@playwright/test';
 const LONG_TEXT = '通知（含短信）：GJXA 线缆节点温度超过阈值，请立即检查设备运行状态';
 
 async function mockApi(page: Page): Promise<void> {
+  // 兜底路由必须最先注册：Playwright 按「后注册优先」匹配，先注册兜底、后注册具体接口，具体接口才会胜出
   // 兜底：未显式 mock 的 /api 请求不阻塞页面
   await page.route('**/api/**', (route) =>
     route.fulfill({
@@ -171,14 +172,19 @@ async function assertTableColumn(page: Page, title: string, expectedWidth: numbe
   });
   expect(widths[idx], `列「${title}」宽度`).toBe(expectedWidth);
 
-  const clipped = await page.evaluate((index) => {
-    const rows = [...document.querySelectorAll('.ant-table-tbody tr')].filter(
-      (r) => !r.classList.contains('ant-table-measure-row'),
-    );
-    const td = rows[0]?.querySelectorAll('td')[index];
-    return td ? td.scrollWidth > td.clientWidth + 1 : false;
+  // 必须有真实数据行，否则下面的裁切断言会「空过」（antd 空态的 placeholder 行不算数据行）
+  await expect(
+    page.locator('.ant-table-tbody tr.ant-table-row').first(),
+    `列「${title}」所在表格无数据行（mock 未生效或页面报错）`,
+  ).toBeVisible();
+
+  const probe = await page.evaluate((index) => {
+    const row = document.querySelector('.ant-table-tbody tr.ant-table-row');
+    const td = row?.querySelectorAll('td')[index];
+    return { found: !!td, clipped: td ? td.scrollWidth > td.clientWidth + 1 : null };
   }, idx);
-  expect(clipped, `列「${title}」内容被横向裁切（应换行完整显示）`).toBe(false);
+  expect(probe.found, `未定位到列「${title}」的数据单元格`).toBe(true);
+  expect(probe.clipped, `列「${title}」内容被横向裁切（应换行完整显示）`).toBe(false);
 }
 
 test.use({ viewport: { width: 1366, height: 768 } });
