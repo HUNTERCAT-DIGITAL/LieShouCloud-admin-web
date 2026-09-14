@@ -20,7 +20,7 @@ function injectSentryCsp(): Plugin {
 }
 
 // admin-web · 端自身最小骨架（React 化重建）
-// 客户聚合仓模式（2026-08 恢复）：客户包 @lieshoucloud/<client> 由客户仓
+// 客户聚合仓模式（2026-08 恢复）：客户包（<client> 命名空间）由客户仓
 // deploy:prepare 生成 tsconfig.<client>.json（paths → ../packages/<client>/src），
 // 此处补充 Vite 运行时 alias（顺序：具体包在前，客户包正则兜底）。
 // 独立仓库（无客户仓）不 import 客户包，正则兜底不会命中，安全。
@@ -29,14 +29,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: '@', replacement: path.resolve(__dirname, 'src') },
-      // 共享包显式 alias（嵌套 workspace（客户仓 submodule）场景 symlink 解析漂移 → 强制端内 open/*）
-      { find: '@lieshoucloud/contract-api', replacement: path.resolve(__dirname, 'open/contract-api/src') },
-      { find: '@lieshoucloud/api-client', replacement: path.resolve(__dirname, 'open/contract-api/src') },
-      { find: '@lieshoucloud/contract-config', replacement: path.resolve(__dirname, 'open/contract-config/src') },
-      { find: '@lieshoucloud/contract-types', replacement: path.resolve(__dirname, 'open/contract-types/src') },
-      { find: '@lieshoucloud/core-web', replacement: path.resolve(__dirname, 'open/core-web/src') },
-      { find: /^@lieshoucloud\/ui($|\/)/, replacement: path.resolve(__dirname, 'open/ui/src') + '$1' },
-      { find: /^@lieshoucloud\/charts($|\/)/, replacement: path.resolve(__dirname, 'open/charts/src') + '$1' },
+      // 共享包走 node_modules（2026-09-14 起改由内网 Nexus 版本依赖，见 .npmrc）
       // 设备激活二维码：dwjk 包不在 workspace，qrcode.react 显式 alias 到顶层软链（同 react-router-dom 处理）
       { find: 'qrcode.react', replacement: path.resolve(__dirname, 'node_modules/qrcode.react') },
       // 注册设备扫码（客户包不在 workspace → 显式 alias 到端内顶层软链）
@@ -44,7 +37,6 @@ export default defineConfig({
       { find: '@zxing/library', replacement: path.resolve(__dirname, 'node_modules/@zxing/library') },
       // 报表导出 Excel：同 qrcode.react 处理
       { find: 'xlsx', replacement: path.resolve(__dirname, 'node_modules/xlsx') },
-      { find: '@lieshoucloud/i18n', replacement: path.resolve(__dirname, 'open/i18n/src') },
       // 第三方依赖显式 alias（嵌套 workspace：客户包 packages/dwjk 在仓外，从它向上解析不到端内 node_modules → 强制指向端内顶层软链 · E13）
       { find: /^react($|\/)/, replacement: path.resolve(__dirname, 'node_modules/react') + '$1' },
       { find: /^react-dom($|\/)/, replacement: path.resolve(__dirname, 'node_modules/react-dom') + '$1' },

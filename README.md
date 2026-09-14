@@ -13,7 +13,7 @@
 ## 技术栈
 
 - Vite 6 + React 19 + TypeScript(strict)+ antd 5.22 + ProComponents 2.8
-- 共享层 `@lieshoucloud/{contract-api,contract-types,contract-config,ui,core-web}` 经 `open/` submodule 挂载 [lieshou-cloud-web](https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud-web)
+- 共享层 `@lieshoucloud/{contract-api,contract-types,contract-config,core-web,i18n,ui}` 经内网 Nexus(`npm-group`)版本依赖引入,精确锁版本(见 `.npmrc` / `package.json`)；不再用 `open/*` submodule
 
 ## 功能
 
@@ -27,10 +27,13 @@
 
 ```bash
 git clone ssh://git@gitlab.ts.huntercat.cn:2222/huntercat-digital/lieshou-app-admin-web.git
-git submodule update --init --recursive   # 拉 open/(lieshou-cloud-web 共享包)
 pnpm install
 pnpm dev                                  # Vite,默认 5173
 ```
+
+> 共享上游包来自内网 Nexus(`nexus.ts.huntercat.cn`):需在 tailnet 内;node 不读系统信任库
+> → 本地装依赖前 `export NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/lab-caddy-root.crt`,
+> 否则 `pnpm install` 报 `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`。
 
 配套后端:[lieshou-cloud](https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud)(开源底座,gateway/auth/user/admin/approval)。
 
@@ -54,17 +57,18 @@ pnpm dev                                  # Vite,默认 5173
 
 ## 共享层升级流程
 
-共享层（`open/` 下 submodule：contract-api / contract-types / contract-config / ui / core-web）由独立仓维护：
+共享层(contract-api / contract-types / contract-config / core-web / i18n / ui)由独立仓维护,发到内网 Nexus `npm-hosted`,
+本仓按**精确版本**消费(`package.json` + `.npmrc`):
 
-1. 改共享仓（如 `lieshou-core-web`）→ 提交 + push
-2. 本端升级：`git -C open/core-web fetch origin main && git -C open/core-web checkout <commit>`
-3. 本端提交 gitlink bump（`open/*` 指针变更）
+1. 改共享仓(如 `lieshou-core-web`)→ 提交 + push → 打 `v<version>` tag(tag 必须等于 `package.json.version`)
+2. 共享仓 CI(`huntercat-ai-kit/ci/npm-nexus.yml`)发到 `npm-hosted`,消费方匿名经 `npm-group` 可解析
+3. 本端升级:`package.json` 改版本号 → `pnpm install` 重生成 lockfile → 提交
 
-> 纪律：共享仓提交后**立即** bump 各端 pin，避免 submodule 漂移。
+> 纪律:顺序不能倒——共享仓发布前其 `workspace:*` 依赖必须已在 Nexus 上(见共享仓 `ci/prepublish.sh`)。
 
 ## 关联仓库
 
-- 共享层(开源):`https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud-web`
+- 共享层(开源):`https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-contract-{api,types,config}` · `lieshou-ui` · `lieshou-core-web` · `lieshou-i18n`(内网 Nexus 版本依赖)
 - 后端底座(开源):`https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud`
 - 其他端(开源):`lieshou-cloud-desktop` · `lieshou-cloud-mobile` · `lieshou-cloud-mini-program`
 - 商业主仓:`https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud-pro`

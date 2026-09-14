@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # ============================================================
 # admin-web · Vite 6 + React 19 + TS 多阶段镜像
-# 构建 context = admin-web 仓库根（源码 + open/ submodule 的 packages workspace）
+# 构建 context = admin-web 仓库根（源码；共享包 @lieshoucloud/* 走内网 Nexus 版本依赖，见 .npmrc）
 # 用法:
 #   docker build -t ghcr.io/huntercat-digital/admin-web:<tag> .
 # ============================================================
@@ -13,16 +13,12 @@ WORKDIR /app
 # pnpm 由 corepack 启用，与项目 package.json 的 packageManager 字段对齐
 RUN corepack enable
 
-# 先复制 workspace 元数据 + 各包 package.json 最大化依赖层缓存
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml* .npmrc* ./
-COPY open/packages/types/package.json open/packages/types/package.json
-COPY open/packages/api-client/package.json open/packages/api-client/package.json
-COPY open/packages/ui/package.json open/packages/ui/package.json
+# 先复制元数据 + lockfile 最大化依赖层缓存
+COPY package.json pnpm-lock.yaml* .npmrc* ./
 RUN pnpm config set registry https://registry.npmmirror.com \
     && pnpm install --frozen-lockfile || pnpm install
 
-# 再复制源码并构建（workspace 包直接消费 src，无需预构建）
-COPY open/packages ./open/packages
+# 再复制源码并构建（共享包已由 Nexus 安装进 node_modules）
 COPY src ./src
 COPY index.html public tsconfig*.json vite.config.ts vitest.config.ts eslint.config.js nginx.conf ./
 
