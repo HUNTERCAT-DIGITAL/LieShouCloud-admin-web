@@ -1,9 +1,6 @@
 [submodule "open/contract-api"]
 	path = open/contract-api
 	url = ssh://git@gitlab.ts.huntercat.cn:22220/huntercat-digital/lieshou-contract-api.git
-[submodule "open/contract-config"]
-	path = open/contract-config
-	url = ssh://git@gitlab.ts.huntercat.cn:22220/huntercat-digital/lieshou-contract-config.git
 [submodule "open/contract-types"]
 	path = open/contract-types
 	url = ssh://git@gitlab.ts.huntercat.cn:22220/huntercat-digital/lieshou-contract-types.git
