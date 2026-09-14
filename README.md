@@ -13,7 +13,7 @@
 ## 技术栈
 
 - Vite 6 + React 19 + TypeScript(strict)+ antd 5.22 + ProComponents 2.8
-- 共享层 `@lieshoucloud/{contract-api,contract-types,contract-config,ui,core-web}` 经 `open/` submodule 挂载 [lieshou-cloud-web](https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud-web)
+- 共享层 `@lieshoucloud/{contract-api,contract-types,ui,core-web}` 经 `open/` submodule 挂载 [lieshou-cloud-web](https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud-web)；`@lieshoucloud/contract-config` 已改走内网 Nexus 版本依赖（`^0.2.0`，见 `.npmrc`）
 
 ## 功能
 
@@ -54,7 +54,7 @@ pnpm dev                                  # Vite,默认 5173
 
 ## 共享层升级流程
 
-共享层（`open/` 下 submodule：contract-api / contract-types / contract-config / ui / core-web）由独立仓维护：
+共享层（`open/` 下 submodule：contract-api / contract-types / ui / core-web）由独立仓维护；`@lieshoucloud/contract-config` 不走 submodule，作为 Nexus 版本依赖（`^0.2.0`）由 `pnpm` 解析：
 
 1. 改共享仓（如 `lieshou-core-web`）→ 提交 + push
 2. 本端升级：`git -C open/core-web fetch origin main && git -C open/core-web checkout <commit>`
