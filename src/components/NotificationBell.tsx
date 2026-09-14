@@ -12,6 +12,8 @@ import { useNavigate } from 'react-router-dom';
 import NotificationDetailModal, { type NotificationDetail } from './NotificationDetailModal';
 import { request } from '@lieshoucloud/contract-api';
 
+import { getEdition } from '../config/editions';
+
 interface NotifItem {
   id: number;
   type: string;
@@ -38,8 +40,13 @@ export default function NotificationBell() {
   const [loading, setLoading] = useState(false);
   // 环境无通知模块（端点不存在/报错）→ 隐藏铃铛（hook 调用保持无条件、顺序稳定）
   const [unavailable, setUnavailable] = useState(false);
-  // 数据源：legal（智法云枢 legal 服务）优先，iot 兜底（其他客户环境）
-  const [legalMode, setLegalMode] = useState<boolean | null>(null);
+  // 数据源：**版别声明优先**（EditionConfig.notifications.source）
+  //   'iot' / 'legal' → 直接用对应源，不做运行时探测（避免跨产品探测，如电网环境探律所服务）；
+  //   未声明 → null，保留旧行为（先探 legal，失败回退 iot）向后兼容。
+  const [legalMode, setLegalMode] = useState<boolean | null>(() => {
+    const source = getEdition().notifications?.source;
+    return source ? source === 'legal' : null;
+  });
 
   const legalBase = '/api/legal/notifications';
   const listPath = legalMode ? `${legalBase}/mine` : '/api/iot/notifications';
