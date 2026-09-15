@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { request } from '@lieshoucloud/contract-api';
 
-/** 通用通知端点（iot 服务 · dwjk 客户包同源封装，上游通用仓直接调用避免客户包依赖） */
+/** 通用通知端点（iot 服务 · 与客户包同源封装，上游通用仓直接调用避免对客户包产生依赖） */
 async function markNotificationReadAny(id: number) {
   await request({ method: 'PATCH', path: `/api/iot/notifications/${id}/read` });
 }

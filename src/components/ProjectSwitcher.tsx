@@ -5,24 +5,24 @@
  * 一个用户可管理多个项目 → 顶部明确当前数据范围；项目管理入口在右上角（管理员）。
  */
 import { useEffect, useState } from 'react';
-import { Dropdown, Tag, Typography } from 'antd';
+import { Dropdown, Tag, Typography, theme } from 'antd';
 import { DownOutlined, ProjectOutlined } from '@ant-design/icons';
 
-// 客户 industry 能力可选匹配（dwjk 等客户包带 industry/api；haizan 等无则隐藏）
-// 2026-09-01 修复：消除对 dwjk 客户包的编译期硬依赖（与 AboutPage/SettingsPage 同款 glob）
+// 客户 industry 能力可选匹配（客户包带 industry/api 才显示）；无客户包则整体隐藏
 const INDUSTRY_MODULES = import.meta.glob('../packages/*/src/industry/api*');
 const HAS_INDUSTRY_API = Object.keys(INDUSTRY_MODULES).length > 0;
 
-const STORAGE_KEY = 'dwjk:current-project';
+const STORAGE_KEY = 'lieshoucloud:current-project';
 
 type IndustryProject = { id: number; name: string; code?: string };
 
 export default function ProjectSwitcher() {
+  const { token } = theme.useToken();
   const [projects, setProjects] = useState<IndustryProject[]>([]);
   const [current, setCurrent] = useState<number | null>(null);
 
   useEffect(() => {
-    // 无客户 industry 能力（haizan 等）→ 不渲染
+    // 无客户 industry 能力 → 不渲染
     if (!HAS_INDUSTRY_API) return;
     const path = Object.keys(INDUSTRY_MODULES).find((p) => p.endsWith('/api.ts') || p.endsWith('/api/index.ts'));
     if (!path) return;
@@ -81,7 +81,7 @@ export default function ProjectSwitcher() {
           fontSize: 13,
           background: '#f5f8ff',
           border: '1px solid #d6e4ff',
-          color: '#02429B',
+          color: token.colorPrimary,
         }}
       >
         <ProjectOutlined style={{ marginRight: 6 }} />

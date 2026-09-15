@@ -13,8 +13,8 @@ import type { BuildInfo } from '@lieshoucloud/core-web';
 import { getEdition } from '../config/editions';
 
 /**
- * 客户 changelog 动态导入：匹配客户包 industry/changelog（dwjk 等），无则空。
- * 消除对特定客户包的编译期硬依赖（2026-09 修复：原硬 import dwjk 破坏其他客户构建）。
+ * 客户 changelog 动态导入：匹配客户包 industry/changelog，无则空。
+ * 消除对特定客户包的编译期硬依赖（2026-09 修复：原硬 import 某客户包会破坏其他客户构建）。
  */
 interface ChangelogEntry {
   version: string;

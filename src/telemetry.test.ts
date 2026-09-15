@@ -72,12 +72,12 @@ describe('initTelemetry', () => {
 
   it('getTags 提供的标签经 beforeSend 合并进 event.tags', () => {
     vi.stubEnv('VITE_SENTRY_DSN', 'http://key@100.64.0.22:9020/1');
-    initTelemetry({ getTags: () => ({ tenant: 'default', edition: 'dwjk' }) });
+    initTelemetry({ getTags: () => ({ tenant: 'default', edition: 'acme' }) });
     const initArg = (Sentry.init as unknown as { mock: { calls: unknown[][] } }).mock.calls[0][0] as {
       beforeSend: (e: unknown) => { tags?: Record<string, string> };
     };
     const out = initArg.beforeSend({ tags: { source: 'window' } });
-    expect(out.tags).toEqual({ source: 'window', tenant: 'default', edition: 'dwjk' });
+    expect(out.tags).toEqual({ source: 'window', tenant: 'default', edition: 'acme' });
   });
 
   it('getTags 自身抛异常不影响上报', () => {

@@ -105,7 +105,7 @@ export default function App() {
   const edition = getEdition();
   const extraRoutes = edition.extraRoutes ?? [];
   const useConsole = shouldUseConsole(edition);
-  // Edition 注入业务壳（缺省 ConsoleLayout；客户可覆盖如 legalmind 三空间 SpaceShell）
+  // Edition 注入业务壳（缺省 ConsoleLayout；客户版别可覆盖，如三空间 SpaceShell）
   const BusinessShell = edition.layout ?? ConsoleLayout;
   const fallbackPath = edition.homePath ?? '/home';
 
