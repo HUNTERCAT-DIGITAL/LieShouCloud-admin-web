@@ -24,7 +24,7 @@
     "@lieshoucloud/contract-types": "0.3.2",
     "@lieshoucloud/core-web": "0.1.2",
     "@lieshoucloud/i18n": "0.2.1",
-    "@lieshoucloud/ui": "0.2.0",
+    "@lieshoucloud/ui": "0.2.2",
     "@sentry/react": "^10.74.0",
     "@zxing/browser": "^0.2.1",
     "@zxing/library": "^0.23.0",
