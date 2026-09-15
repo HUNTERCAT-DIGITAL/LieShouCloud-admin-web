@@ -524,15 +524,40 @@ body {
   cursor: pointer;
 }
 
-/* 欢迎页（2026-08-31 · 未登录首个页面） */
+/* 欢迎页（2026-08-31 · 未登录首个页面；2026-09-15 改全屏 hero 图 L1 版式）
+ * 三层：.welcome-bg(z0 图) → .welcome-scrim(z1 蒙版) → .welcome-inner(z2 文案) */
 .welcome-page {
+  position: relative;
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #f5f6f7 0%, #eef1f6 100%);
+  overflow: hidden;
+  /* 兑底底色：与蒙版同调 —— 图未加载时也不回退成“空白灰” */
+  background: #0b1a24;
+}
+.welcome-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+}
+/* 暗色渐变蒙版：**功能性**而非装饰 —— 客户换任意照片（亮/暗/杂色）时白字都保持可读。
+   双层：上下压暗（保证页尾 tip 与页首 logo 不贴边融图）+ 中央径向轻提亮（避免整体发灰） */
+.welcome-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgb(6 16 24 / 58%) 0%, rgb(6 16 24 / 30%) 45%, rgb(6 16 24 / 72%) 100%),
+    radial-gradient(115% 85% at 50% 45%, rgb(6 16 24 / 6%) 0%, rgb(6 16 24 / 42%) 100%);
 }
 .welcome-inner {
+  position: relative;
+  z-index: 2;
   text-align: center;
   padding: 48px 24px;
   max-width: 560px;
@@ -545,19 +570,22 @@ body {
   font-size: 40px;
   font-weight: 700;
   margin-bottom: 12px;
-  color: #1f1f1f;
+  color: #fff;
+  text-shadow: 0 2px 16px rgb(0 0 0 / 40%);
 }
 .welcome-slogan {
-  color: #666;
+  color: rgb(255 255 255 / 88%);
   font-size: 18px;
   margin-bottom: 36px;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 35%);
 }
 .welcome-actions {
   margin-bottom: 28px;
 }
 .welcome-tip {
-  color: #999;
+  color: rgb(255 255 255 / 66%);
   font-size: 13px;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 35%);
 }
 
 
