@@ -26,7 +26,7 @@
 ## 快速开始
 
 ```bash
-git clone ssh://git@gitlab.ts.huntercat.cn:2222/huntercat-digital/lieshou-app-admin-web.git
+git clone ssh://git@gitlab.ts.huntercat.cn:22220/huntercat-digital/lieshou-app-admin-web.git
 pnpm install
 pnpm dev                                  # Vite，默认 21300
 ```
@@ -63,7 +63,7 @@ pnpm dev                                  # Vite，默认 21300
 2. 客户端专有代码（客户业务页面、客户 e2e 用例）
 3. 客户业务定制数据（客户手册/功能清单/种子数据）
 
-校验：`node huntercat-ci/guard/guard-client-content.mjs --tree HEAD --repo .`（退出码 0 = 干净）。CI 接入见分支 `ci/client-content-guard`（`include: huntercat-ci guard/guard.yml`，待存量清理完成后合并）。
+校验：`node huntercat-ci/guard/guard-client-content.mjs --tree HEAD --repo .`（退出码 0 = 干净）。CI 已接入：`.gitlab-ci.yml` `include: huntercat-digital/huntercat-ci` → `guard/guard.yml`（试点期模板内 `allow_failure: true`，只可见不阻塞 MR）。
 
 ## 共享层升级流程
 
