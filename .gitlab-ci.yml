@@ -8,8 +8,21 @@
 # 依赖源：共享上游 @lieshoucloud/* 走内网 Nexus 版本依赖（见 .npmrc），公共包走默认源。
 # 2026-09-15：去掉 open/* submodule（GIT_SUBMODULE_STRATEGY 随之删除）。
 # ============================================================
+# L2 客户专属内容门禁（规则仓 huntercat-ci · 试点期模板内 allow_failure=true）
+include:
+  - project: huntercat-digital/huntercat-ci
+    ref: main
+    # file: 不能带前导斜杠（/guard/guard.yml 会被判为 does not exist）
+    file: guard/guard.yml
+
 stages:
   - test
+
+# 本仓 runner 默认镜像是 maven（无 node），故 override 到 wqc tag + 带 git 的 node 镜像
+# （node:22-slim 无 git，clone 不到规则仓；node:22-bookworm 已在 runner 缓存）
+client-content-guard:
+  tags: [wqc]
+  image: node:22-bookworm
 
 frontend:
   stage: test
