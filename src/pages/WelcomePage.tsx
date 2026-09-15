@@ -15,17 +15,33 @@ export default function WelcomePage() {
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const homePath = edition.homePath ?? '/home';
+  // hero 背景：客户注入 edition.heroImage → 端内 /hero.jpg 兜底
+  // （兑底图入库，保证端仓**独立使用**时首屏也不会是空白灰）
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const heroImage = edition.heroImage
+    ? `${base}/${edition.heroImage.replace(/^\//, '')}`
+    : `${base}/hero.jpg`;
 
   // 已登录 → 直达工作台
   if (isAuthenticated) return <Navigate to={homePath} replace />;
 
   return (
     <div className="welcome-page">
+      {/* 三层：背景图(z0) → 渐变蒙版(z1) → 文案(z2)。蒙版让白字在任意客户照片上都可读 */}
+      <img
+        className="welcome-bg"
+        src={heroImage}
+        alt=""
+        aria-hidden="true"
+        fetchPriority="high"
+        decoding="async"
+      />
+      <div className="welcome-scrim" aria-hidden="true" />
       <div className="welcome-inner">
         {edition.logo && (
           <img
             className="welcome-logo"
-            src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/${edition.logo.replace(/^\//, '')}`}
+            src={`${base}/${edition.logo.replace(/^\//, '')}`}
             alt={edition.brandName}
           />
         )}
