@@ -40,3 +40,9 @@ src/config/editions/*.extra.ts
 # prepare.mjs 生成的 tsconfig.<client>.json（勿提交；tsconfig.node.json 为端自身文件）
 tsconfig.*.json
 !tsconfig.node.json
+
+# 客户注入的静态资产（deploy/prepare.mjs 拷入 · 勿提交）
+public/downloads/
+public/screenshots/
+public/brand-logo.png
+public/logo-*.png

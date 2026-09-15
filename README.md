@@ -51,6 +51,18 @@ pnpm dev                                  # Vite,默认 5173
 - 客户 Edition 配置在客户仓 `config/editions/<client>.ts`(本仓仅 `generic` + `layer` 预设)
 - 客户仓经 `deploy/prepare.mjs` 生成 `editions/<client>.extra.ts`(extraRoutes)→ 本仓 `import.meta.glob` 装配
 - 渲染层 `EditionGuard` / `filterRoutes` 按 `edition.hiddenMenus` 裁剪
+- **客户专属页面**（操作手册、功能进度等）与**静态资产**（手册 PDF、截图、客户 logo）全部在客户仓：页面落客户包 `src/industry/pages/*`，资产由 `deploy/prepare.mjs` 构建前拷入本仓 `public/`（已 gitignore）；本仓 `public/` 只留通用资源
+- 品牌主色统一走 `edition.primaryColor` → antd token + CSS 变量 `--ls-primary`，本仓不写死任何客户色值
+
+### 上游洁净纪律（客户内容禁入）
+
+本仓是**上游通用端**，以下三类一律不得入库（含注释、测试、资产文件名）：
+
+1. 客户身份串（客户名/品牌名/客户域名/客户命名文件）
+2. 客户端专有代码（客户业务页面、客户 e2e 用例）
+3. 客户业务定制数据（客户手册/功能清单/种子数据）
+
+校验：`node huntercat-ci/guard/guard-client-content.mjs --tree HEAD --repo .`（退出码 0 = 干净）。CI 接入见分支 `ci/client-content-guard`（`include: huntercat-ci guard/guard.yml`，待存量清理完成后合并）。
 
 ## 共享层升级流程
 

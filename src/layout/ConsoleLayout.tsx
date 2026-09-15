@@ -198,6 +198,18 @@ export default function ConsoleLayout() {
     () => buildMenuItems(edition, user?.roles, badges),
     [edition, user?.roles, badges],
   );
+  // 文档类入口（操作手册/功能进度）由版别路由声明驱动：注册了对应路由的版别才显示（通用壳不带任何文档页）
+  const docItems = [
+    { path: '/manual', icon: <BookOutlined /> },
+    { path: '/features', icon: <RocketOutlined /> },
+  ]
+    .filter((e) => extraRoutes.some((r) => r.path === e.path))
+    .map((e) => ({
+      key: e.path.slice(1),
+      icon: e.icon,
+      label: extraRoutes.find((r) => r.path === e.path)?.menu?.name ?? e.path.slice(1),
+      onClick: () => navigate(e.path),
+    }));
 
   return (
     <ProLayout
@@ -235,19 +247,8 @@ export default function ConsoleLayout() {
                   label: '个人中心',
                   onClick: () => navigate('/profile'),
                 },
-                // 操作手册（全员可读）
-                {
-                  key: 'manual',
-                  icon: <BookOutlined />,
-                  label: '操作手册',
-                  onClick: () => navigate('/manual'),
-                },
-                {
-                  key: 'features',
-                  icon: <RocketOutlined />,
-                  label: '功能进度',
-                  onClick: () => navigate('/features'),
-                },
+                // 客户版别声明的文档页入口（操作手册/功能进度）
+                ...docItems,
                 // 系统设置（平台功能 · 管理员，个人中心下面）
                 ...(isAdmin
                   ? [

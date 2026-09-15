@@ -19,7 +19,7 @@ import { t } from '@lieshoucloud/i18n';
 import { getEdition } from '../config/editions';
 import { loginErrorMessage } from '../utils/loginErrorMessage';
 
-// 客户注册表单模块（dwjk 等客户 edition 提供 RegisterForm；generic 无则 HAS_REGISTER_FORM=false，不启用注册 tab）
+// 客户注册表单模块（客户 edition 提供 RegisterForm；generic 无则 HAS_REGISTER_FORM=false，不启用注册 tab）
 // 与 ProjectSwitcher/SettingsPage 同款 glob 检测——动态加载消除编译期硬依赖，generic 构建无客户包仍可编译。
 // 注意相对路径：本文件位于 src/pages/，包仓库在其 ../../../packages（SettingsPage 同款）；
 // ProjectSwitcher 位于 src/components/ 用 ../packages。
@@ -62,7 +62,7 @@ export default function LoginPage() {
   // 登录模式
   const [mode, setMode] = useState<'password' | 'sms' | 'register'>('password');
 
-  // 注册 tab 开关：客户包存在 RegisterForm 且 edition.login.registerPath 非空（dwjk.extra.ts 注入 '/register'）
+  // 注册 tab 开关：客户包存在 RegisterForm 且 edition.login.registerPath 非空（客户 extra 注入 '/register'）
   const registerEnabled = HAS_REGISTER_FORM && !!edition.login?.registerPath;
   // 注册表单懒加载（动态 import；首次切到注册 tab 时加载，加载中 Spin）
   const [RegisterFormCtor, setRegisterFormCtor] = useState<ComponentType<RegisterFormProps> | null>(null);

@@ -22,7 +22,7 @@ import { readThemeColor } from './config/themePresets';
 import { initTelemetry } from './telemetry';
 import './styles/global.css';
 
-// —— contract-api 模块级单例配置（客户包 dwjk/api 等走模块级 request 需要；ApiPort 走实例不受影响）——
+// —— contract-api 模块级单例配置（客户包走模块级 request 需要；ApiPort 走实例不受影响）——
 setBaseUrl('');
 setAccessTokenProvider(() => useAuthStore.getState().accessToken);
 setRefreshTokensProvider(async () => {
@@ -105,9 +105,11 @@ initTelemetry({
   }),
 });
 
-// 运行时按版别设置文档标题
+// 运行时按版别设置文档标题 + 品牌主色 CSS 变量（供 global.css 静态样式复用）
 const edition = getEdition();
 document.title = edition.brandName;
+const primaryColor = readThemeColor() ?? edition.primaryColor ?? '#1677ff';
+document.documentElement.style.setProperty('--ls-primary', primaryColor);
 
 dayjs.locale('zh-cn');
 
@@ -118,7 +120,7 @@ ReactDOM.createRoot(rootEl).render(
   <React.StrictMode>
     <ConfigProvider
       locale={zhCN}
-      theme={{ token: { colorPrimary: readThemeColor() ?? edition.primaryColor ?? '#1677ff' } }}
+      theme={{ token: { colorPrimary: primaryColor } }}
     >
       {/* antd App 上下文（2026-08-31：缺此包裹时 App.useApp() 的 messageApi 为空壳，
           新建规则等保存成功但提示/关闭中断 → 表现“保存没反应”） */}

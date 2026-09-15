@@ -5,8 +5,8 @@
  * 顶部栏（品牌 + 返回 ×）+ 自带左侧菜单栏（用户管理/关于 + 客户 industry 可选）+ 内容区。
  * 进入后不再显示业务左侧菜单（平台功能与项目内功能隔离）。
  *
- * 2026-09-01 修复：移除对 dwjk 客户包的编译期硬依赖（ProjectsPage/ChangelogPage），
- * 改为客户包 industry/pages glob 可选匹配（dwjk 有 → 显示；haizan 等无 → 隐藏）。
+ * 2026-09-01 修复：移除对客户包的编译期硬依赖（ProjectsPage/ChangelogPage），
+ * 改为客户包 industry/pages glob 可选匹配（客户包有 → 显示；无 → 隐藏）。
  */
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Button, Layout, Menu, Spin, theme, Typography } from 'antd';
@@ -33,14 +33,14 @@ const { Sider, Content } = Layout;
 type SettingsKey = 'projects' | 'users' | 'notifications' | 'sms' | 'theme' | 'about' | 'changelog';
 
 /**
- * 客户 industry 页可选匹配（dwjk 等客户包带 industry/pages/*；haizan 等无则隐藏对应菜单）。
+ * 客户 industry 页可选匹配（客户包带 industry/pages/* 则显示，无则隐藏对应菜单）。
  * glob 只匹配存在路径；客户包无该目录时数组为空 → HAS_INDUSTRY_PAGES=false。
  */
 // 只匹配 pages 顶层（不含 __tests__ 子目录），避免打包测试文件
 const INDUSTRY_MODULES = import.meta.glob('../../../packages/*/src/industry/pages/*.tsx');
 const HAS_INDUSTRY_PAGES = Object.keys(INDUSTRY_MODULES).length > 0;
 
-/** 懒加载客户 industry 页：从 glob 结果按文件名取模块（避免静态 import 触发 tsc 解析 dwjk 路径） */
+/** 懒加载客户 industry 页：从 glob 结果按文件名取模块（避免静态 import 触发 tsc 解析客户包路径） */
 function lazyIndustry(leaf: 'Projects' | 'Changelog' | 'SmsSettings') {
   const path = Object.keys(INDUSTRY_MODULES).find((p) => p.endsWith(`/${leaf}.tsx`));
   if (!path) return null;
@@ -48,7 +48,7 @@ function lazyIndustry(leaf: 'Projects' | 'Changelog' | 'SmsSettings') {
 }
 const ProjectsPage = lazyIndustry('Projects');
 const ChangelogPage = lazyIndustry('Changelog');
-// 告警短信总闸（2026-09-11 · 客户包 industry/pages/SmsSettings.tsx；dwjk 有 → 显示，无则隐）
+// 告警短信总闸（2026-09-11 · 客户包 industry/pages/SmsSettings.tsx；有 → 显示，无则隐）
 const SmsSettingsPage = lazyIndustry('SmsSettings');
 
 const MENU_ITEMS = [
