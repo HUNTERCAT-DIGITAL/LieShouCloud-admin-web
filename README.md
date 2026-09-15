@@ -13,7 +13,7 @@
 ## 技术栈
 
 - Vite 6 + React 19 + TypeScript(strict)+ antd 5.22 + ProComponents 2.8
-- 共享层 `@lieshoucloud/{contract-api,contract-types,ui,core-web}` 经 `open/` submodule 挂载 [lieshou-cloud-web](https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud-web)；`@lieshoucloud/contract-config` 已改走内网 Nexus 版本依赖（`^0.2.0`，见 `.npmrc`）
+- 共享层 `@lieshoucloud/{contract-api,contract-types,core-web,i18n,ui,contract-config}` 自 2026-09-15 起**全部走内网 Nexus 版本依赖**（见 `.npmrc` / `package.json`），不再用 `open/` submodule
 
 ## 功能
 
@@ -27,10 +27,11 @@
 
 ```bash
 git clone ssh://git@gitlab.ts.huntercat.cn:2222/huntercat-digital/lieshou-app-admin-web.git
-git submodule update --init --recursive   # 拉 open/(lieshou-cloud-web 共享包)
 pnpm install
-pnpm dev                                  # Vite,默认 5173
+pnpm dev                                  # Vite，默认 21300
 ```
+
+> 内网 Nexus 用 Caddy 自签证书，本机需 `export NODE_EXTRA_CA_CERTS=~/.nexus-ca/caddy-root.crt`（已写在 `~/.bashrc`）。
 
 配套后端:[lieshou-cloud](https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud)(开源底座,gateway/auth/user/admin/approval)。
 
@@ -41,7 +42,7 @@ pnpm dev                                  # Vite,默认 5173
 | `pnpm dev` | 开发服务器 |
 | `pnpm typecheck` | tsc -b |
 | `pnpm lint` | ESLint(flat config) |
-| `pnpm test` | Vitest(注:`test` 为 watch 模式,CI 用 `npx vitest run`) |
+| `pnpm test` | Vitest（`vitest run`，非 watch） |
 | `pnpm build` | tsc -b && vite build |
 
 ## 客户/行业装配(2026-09 客户聚合仓模式)
@@ -66,17 +67,17 @@ pnpm dev                                  # Vite,默认 5173
 
 ## 共享层升级流程
 
-共享层（`open/` 下 submodule：contract-api / contract-types / ui / core-web）由独立仓维护；`@lieshoucloud/contract-config` 不走 submodule，作为 Nexus 版本依赖（`^0.2.0`）由 `pnpm` 解析：
+共享层（`@lieshoucloud/contract-api` / `contract-types` / `core-web` / `i18n` / `ui` / `contract-config`）由独立仓维护，经内网 Nexus `npm-group` 以**版本依赖**被本端消费：
 
-1. 改共享仓（如 `lieshou-core-web`）→ 提交 + push
-2. 本端升级：`git -C open/core-web fetch origin main && git -C open/core-web checkout <commit>`
-3. 本端提交 gitlink bump（`open/*` 指针变更）
+1. 改共享仓 → 提交 + push → 走该仓 `pnpm release <level>` 发版到 Nexus `npm-hosted`
+2. 本端升级：`package.json` 里把对应依赖改成新版本号 → `pnpm install` → 跑 `typecheck / lint / test / build`
+3. 本端提交依赖 bump（`package.json` + `pnpm-lock.yaml`）
 
-> 纪律：共享仓提交后**立即** bump 各端 pin，避免 submodule 漂移。
+> 版本纪律：只增不退。共享仓未发版则本端升不上去——`workspace:*`/submodule 联调已废弃。
 
 ## 关联仓库
 
-- 共享层(开源):`https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud-web`
+- 共享层（独立仓）:`lieshou-contract-api` · `lieshou-contract-types` · `lieshou-contract-config` · `lieshou-core-web` · `lieshou-i18n` · `lieshou-ui`（均发到内网 Nexus `npm-hosted`）
 - 后端底座(开源):`https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud`
 - 其他端(开源):`lieshou-cloud-desktop` · `lieshou-cloud-mobile` · `lieshou-cloud-mini-program`
 - 商业主仓:`https://gitlab.ts.huntercat.cn/huntercat-digital/lieshou-cloud-pro`

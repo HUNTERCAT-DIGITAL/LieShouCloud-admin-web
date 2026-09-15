@@ -29,13 +29,8 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: '@', replacement: path.resolve(__dirname, 'src') },
-      // 共享包显式 alias（嵌套 workspace（客户仓 submodule）场景 symlink 解析漂移 → 强制端内 open/*）
-      { find: '@lieshoucloud/contract-api', replacement: path.resolve(__dirname, 'open/contract-api/src') },
-      { find: '@lieshoucloud/api-client', replacement: path.resolve(__dirname, 'open/contract-api/src') },
-      { find: '@lieshoucloud/contract-types', replacement: path.resolve(__dirname, 'open/contract-types/src') },
-      { find: '@lieshoucloud/core-web', replacement: path.resolve(__dirname, 'open/core-web/src') },
-      { find: /^@lieshoucloud\/ui($|\/)/, replacement: path.resolve(__dirname, 'open/ui/src') + '$1' },
-      { find: /^@lieshoucloud\/charts($|\/)/, replacement: path.resolve(__dirname, 'open/charts/src') + '$1' },
+      // 共享上游 @lieshoucloud/{contract-api,contract-types,core-web,i18n,ui} 自 2026-09-14
+      // 起走内网 Nexus 版本依赖（见 .npmrc），由 node_modules 解析，不再有 open/* alias。
       // 设备激活二维码：客户包不在 workspace，qrcode.react 显式 alias 到顶层软链（同 react-router-dom 处理）
       { find: 'qrcode.react', replacement: path.resolve(__dirname, 'node_modules/qrcode.react') },
       // 注册设备扫码（客户包不在 workspace → 显式 alias 到端内顶层软链）
@@ -43,7 +38,6 @@ export default defineConfig({
       { find: '@zxing/library', replacement: path.resolve(__dirname, 'node_modules/@zxing/library') },
       // 报表导出 Excel：同 qrcode.react 处理
       { find: 'xlsx', replacement: path.resolve(__dirname, 'node_modules/xlsx') },
-      { find: '@lieshoucloud/i18n', replacement: path.resolve(__dirname, 'open/i18n/src') },
       // 第三方依赖显式 alias（嵌套 workspace：客户包在仓外，从它向上解析不到端内 node_modules → 强制指向端内顶层软链 · E13）
       { find: /^react($|\/)/, replacement: path.resolve(__dirname, 'node_modules/react') + '$1' },
       { find: /^react-dom($|\/)/, replacement: path.resolve(__dirname, 'node_modules/react-dom') + '$1' },
@@ -53,7 +47,7 @@ export default defineConfig({
       { find: /^@ant-design\/pro-components($|\/)/, replacement: path.resolve(__dirname, 'node_modules/@ant-design/pro-components') + '$1' },
       { find: /^dayjs($|\/)/, replacement: path.resolve(__dirname, 'node_modules/dayjs') + '$1' },
       // 客户包兜底：@lieshoucloud/<client>[/<subpath>] → ../packages/<client>/src[/<subpath>]
-      // （正则捕获组 + $1/$2 由 Vite alias 字符串替换展开；共享包走 workspace，排除避免误命中）
+      // （正则捕获组 + $1/$2 由 Vite alias 字符串替换展开；共享包已在 node_modules，排除避免误命中）
       {
         find: /^@lieshoucloud\/(?!contract-api|contract-config|contract-types|ui|core-web|charts|hooks|i18n|ui-native)([a-z-]+)(\/.*)?$/,
         replacement: path.resolve(__dirname, '../packages/$1/src$2'),
