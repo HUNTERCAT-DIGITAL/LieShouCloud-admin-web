@@ -46,3 +46,6 @@ public/downloads/
 public/screenshots/
 public/brand-logo.png
 public/logo-*.png
+
+# 客户注入的 e2e 用例（客户仓 deploy 拷入 · 上游只留通用 e2e）
+e2e/client/
