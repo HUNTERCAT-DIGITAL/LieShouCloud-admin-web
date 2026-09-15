@@ -20,7 +20,7 @@
     "@ant-design/icons": "~5.5.1",
     "@ant-design/pro-components": "^2.8.0",
     "@lieshoucloud/contract-api": "workspace:*",
-    "@lieshoucloud/contract-config": "workspace:*",
+    "@lieshoucloud/contract-config": "^0.2.0",
     "@lieshoucloud/contract-types": "workspace:*",
     "@lieshoucloud/core-web": "workspace:*",
     "@lieshoucloud/i18n": "workspace:*",
@@ -63,7 +63,8 @@
   "pnpm": {
     "overrides": {
       "react": "19.2.8",
-      "react-dom": "19.2.8"
+      "react-dom": "19.2.8",
+      "@lieshoucloud/contract-config": "^0.2.0"
     }
   }
 }
