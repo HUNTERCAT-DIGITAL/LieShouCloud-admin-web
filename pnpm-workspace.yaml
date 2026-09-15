@@ -1,0 +1,4 @@
+# admin-web 是独立安装单元（共享包走内网 Nexus 版本依赖，无工作区成员）。
+# 保留本文件的作用：阻断 pnpm 向上找到「交付仓根」的 pnpm-workspace.yaml ——
+# 否则在 admin-web 里 pnpm install 会用根 lockfile，被 packages/<client> 的依赖卡住。
+packages: []
