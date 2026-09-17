@@ -8,11 +8,21 @@ import { useEffect, useState } from 'react';
 import { Dropdown, Tag, Typography, theme } from 'antd';
 import { DownOutlined, ProjectOutlined } from '@ant-design/icons';
 
-// 客户 industry 能力可选匹配（客户包带 industry/api 才显示）；无客户包则整体隐藏
-const INDUSTRY_MODULES = import.meta.glob('../packages/*/src/industry/api*');
-const HAS_INDUSTRY_API = Object.keys(INDUSTRY_MODULES).length > 0;
+import {
+  getCurrentProjectId,
+  persistCurrentProjectId,
+  setCurrentProjectId,
+} from '../utils/currentProject';
 
-const STORAGE_KEY = 'lieshoucloud:current-project';
+// 客户 industry 能力可选匹配（客户包带 industry/api 才显示）；无客户包则整体隐藏。
+// 路径必须相对本文件（src/components → 仓根 = 3 级）：写错时 glob 静默匹配 0 个文件，
+// HAS_INDUSTRY_API=false → 整个切换器不渲染（E76 实测：生产产物里 WL={}，顶栏一直空着）。
+// 用枚举而不是 `api*` 通配：后者会把 `api.*.test.ts` 一起 code-split 进产物。
+const INDUSTRY_MODULES = import.meta.glob([
+  '../../../packages/*/src/industry/api.ts',
+  '../../../packages/*/src/industry/api/index.ts',
+]);
+const HAS_INDUSTRY_API = Object.keys(INDUSTRY_MODULES).length > 0;
 
 type IndustryProject = { id: number; name: string; code?: string };
 
@@ -31,9 +41,12 @@ export default function ProjectSwitcher() {
       .then((ps: IndustryProject[]) => {
         setProjects(ps);
         // 恢复上次选择；无则默认第一个（首个项目 = 最近创建）
-        const saved = localStorage.getItem(STORAGE_KEY);
-        const valid = saved && ps.some((p) => p.id === Number(saved));
-        setCurrent(valid ? Number(saved) : ps[0]?.id ?? null);
+        const saved = getCurrentProjectId();
+        const valid = saved != null && ps.some((p) => p.id === saved);
+        const next = valid ? saved : (ps[0]?.id ?? null);
+        setCurrent(next);
+        // 默认项也要落盘：业务页面按存储值过滤，否则"显示第一个项目、列表却是全量"
+        if (!valid) persistCurrentProjectId(next);
       })
       .catch(() => {});
   }, []);
@@ -42,8 +55,8 @@ export default function ProjectSwitcher() {
 
   const select = (id: number | null) => {
     setCurrent(id);
-    if (id) localStorage.setItem(STORAGE_KEY, String(id));
-    else localStorage.removeItem(STORAGE_KEY);
+    // 落盘 + 广播：已挂载的列表页据此重新拉取（同标签页 storage 事件不触发）
+    setCurrentProjectId(id);
   };
 
   const name = current != null ? projects.find((p) => p.id === current)?.name : null;
