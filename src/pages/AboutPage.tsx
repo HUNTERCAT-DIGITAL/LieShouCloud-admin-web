@@ -23,7 +23,9 @@ interface ChangelogEntry {
   type: string;
   items?: string[];
 }
-const CHANGELOG_MODULES = import.meta.glob('../packages/*/src/industry/changelog*', { eager: true }) as Record<
+// 路径必须相对本文件（src/pages → 仓根 = 3 级）：写错时 glob 静默匹配 0 个文件 →
+// CHANGELOG=[] / CURRENT_VERSION 回落 '1.0.0'（与 ProjectSwitcher 同款缺陷 · E76）
+const CHANGELOG_MODULES = import.meta.glob('../../../packages/*/src/industry/changelog*', { eager: true }) as Record<
   string,
   { default?: { changelog?: ChangelogEntry[]; currentVersion?: string } }
 >;
