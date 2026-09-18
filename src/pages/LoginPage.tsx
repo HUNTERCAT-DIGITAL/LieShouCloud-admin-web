@@ -1,12 +1,12 @@
 /**
  * 管理后台 · 登录页（端自身骨架 · 登录态来自 core-web useAuthStore）.
  *
- * 能力：密码登录（记住密码）/ 短信验证码登录 / 忘记密码（短信验证码重置）/ 注册账号（内嵌 tab · edition.login.registerPath + 客户包 RegisterForm）。
+ * 能力：密码登录（记住密码）/ 短信验证码登录 / 忘记密码（短信验证码重置）/ 注册账号（内嵌 tab · edition.login.registerPath + 客户包 RegisterForm）/ 登录后按 `?redirect=` 回跳（safeRedirect 校验站内路径）。
  * 单租户部署（login.hideTenantInput）隐藏租户框，固定 edition.tenantCode。
  */
 import { useEffect, useMemo, useState, type ComponentType, type FormEvent } from 'react';
 import { Button, Input, Modal, Segmented, Spin } from 'antd';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   loginWithCode,
   resetPassword,
@@ -17,6 +17,7 @@ import {
 import { t } from '@lieshoucloud/i18n';
 
 import { getEdition } from '../config/editions';
+import { safeRedirect } from '../router/requireAuth';
 import { loginErrorMessage } from '../utils/loginErrorMessage';
 
 // 客户注册表单模块（客户 edition 提供 RegisterForm；generic 无则 HAS_REGISTER_FORM=false，不启用注册 tab）
@@ -52,6 +53,8 @@ function readRemember(): RememberData | null {
 export default function LoginPage() {
   const edition = getEdition();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirect = safeRedirect(searchParams.get('redirect'));
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const login = useAuthStore((s) => s.login);
   const setSession = useAuthStore((s) => s.setSession);
@@ -116,13 +119,13 @@ export default function LoginPage() {
       .catch(() => {});
   }, [mode, RegisterFormCtor]);
 
-  if (isAuthenticated && !entering) return <Navigate to={edition.homePath ?? '/home'} replace />;
+  if (isAuthenticated && !entering) return <Navigate to={redirect ?? edition.homePath ?? '/home'} replace />;
 
   // 注册成功（RegisterForm 内部已 register + setSession 注册即登录）→ 与其它登录方式一致：
-  // entering 遮罩后落地 edition.homePath（无 URL 跳转到 /register，纯卡片内切 tab 完成）
+  // entering 遮罩后落地 redirect ?? edition.homePath ?? '/home'（合法回跳优先；无 URL 跳转到 /register，纯卡片内切 tab 完成）
   function handleRegistered(): void {
     setEntering(true);
-    window.setTimeout(() => navigate(edition.homePath ?? '/home', { replace: true }), 600);
+    window.setTimeout(() => navigate(redirect ?? edition.homePath ?? '/home', { replace: true }), 600);
   }
 
   async function handlePasswordLogin(e: FormEvent): Promise<void> {
@@ -137,7 +140,7 @@ export default function LoginPage() {
       } else {
         localStorage.removeItem(REMEMBER_KEY);
       }
-      window.setTimeout(() => navigate(edition.homePath ?? '/home', { replace: true }), 600);
+      window.setTimeout(() => navigate(redirect ?? edition.homePath ?? '/home', { replace: true }), 600);
     } catch (err) {
       setEntering(false);
       setError(loginErrorMessage(err));
@@ -170,7 +173,7 @@ export default function LoginPage() {
         return;
       }
       setSession(token);
-      window.setTimeout(() => navigate(edition.homePath ?? '/home', { replace: true }), 600);
+      window.setTimeout(() => navigate(redirect ?? edition.homePath ?? '/home', { replace: true }), 600);
     } catch (err) {
       setEntering(false);
       setError(loginErrorMessage(err));
