@@ -9,7 +9,6 @@ import AppErrorBoundary from './components/AppErrorBoundary';
 import {
   BrowserRouter,
   Navigate,
-  Outlet,
   Route,
   Routes,
   useNavigate,
@@ -17,6 +16,7 @@ import {
 import { useAuthStore } from '@lieshoucloud/core-web';
 
 import { getEdition } from './config/editions';
+import { RequireAuth, isStandaloneGated } from './router/requireAuth';
 import ConsoleLayout, { shouldUseConsole } from './layout/ConsoleLayout';
 import AboutPage from './pages/AboutPage';
 import HomePage from './pages/HomePage';
@@ -54,15 +54,6 @@ function LazyRoute({ load }: { load: () => Promise<{ default: ComponentType }> }
       </AppErrorBoundary>
     </Suspense>
   );
-}
-
-/** 登录守卫：required=false（游客直达）时放行 */
-function RequireAuth() {
-  const edition = getEdition();
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const required = edition.login?.required !== false;
-  if (required && !isAuthenticated) return <Navigate to="/login" replace />;
-  return <Outlet />;
 }
 
 /**
@@ -128,6 +119,8 @@ export default function App() {
   const standaloneRoutes = extraRoutes.filter(
     (r) => r.standalone && !overridePaths.includes(r.path),
   );
+  const gatedStandaloneRoutes = standaloneRoutes.filter((r) => isStandaloneGated(r));
+  const publicStandaloneRoutes = standaloneRoutes.filter((r) => !isStandaloneGated(r));
 
   const layoutChildren = (
     <>
@@ -173,11 +166,18 @@ export default function App() {
           <Route path="settings" element={<SettingsPage />} />
           {useConsole ? <Route element={<BusinessShell />}>{layoutChildren}</Route> : layoutChildren}
         </Route>
-        {standaloneRoutes.map((r) => (
+        {publicStandaloneRoutes.map((r) => (
+          <Route key={r.path} path={r.path.replace(/^\//, '')} element={<LazyRoute load={r.load} />} />
+        ))}
+        {gatedStandaloneRoutes.map((r) => (
           <Route
             key={r.path}
             path={r.path.replace(/^\//, '')}
-            element={<LazyRoute load={r.load} />}
+            element={
+              <RequireAuth>
+                <LazyRoute load={r.load} />
+              </RequireAuth>
+            }
           />
         ))}
         <Route path="*" element={<Navigate to={fallbackPath} replace />} />
