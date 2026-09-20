@@ -5,7 +5,8 @@
  *  - 菜单渲染：从 edition.extraRoutes 中带 menu 声明的项生成侧栏菜单
  *    （name/icon/order/group/roles 角色裁剪/hiddenMenus 裁剪 + badge 角标），客户经 extraRoutes 注入。
  *  - 角色裁剪：menu.roles 存在时，仅当 CurrentUser.roles 与其有交集才展示该菜单。
- *  - 角标：menu.badge 声明端点 + 计数字段，端内轮询并渲染到菜单项（如告警「待确认」数）。
+ *  - 角标：menu.badge 声明端点 + 计数字段，端内轮询并渲染到菜单项（如告警「待确认」数）；
+ *    轮询带上当前项目（projectId），切换项目立即重拉，与项目级列表口径一致。
  *  - 顶栏：品牌名 + 值班员 + 退出登录。
  *  - 内容区：<Outlet />（嵌套路由渲染，行业页面自带 PageContainer）。
  *
@@ -48,6 +49,7 @@ import { getEdition } from '../config/editions';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 import NotificationBell from '../components/NotificationBell';
 import ProjectSwitcher from '../components/ProjectSwitcher';
+import { getCurrentProjectId, CURRENT_PROJECT_CHANGED_EVENT } from '../utils/currentProject';
 
 /** 菜单图标：string 名称 → antd 图标（未知名称兜底默认图标） */
 const ICON_MAP: Record<string, ReactNode> = {
@@ -147,6 +149,18 @@ export function shouldUseConsole(edition: EditionConfig): boolean {
 /** 轮询带 badge 声明的菜单端点 → { path: 计数 } */
 function useMenuBadges(routes: EditionExtraRoute[]): Record<string, number> {
   const [badges, setBadges] = useState<Record<string, number>>({});
+  const [projectId, setProjectId] = useState<number | null>(() => getCurrentProjectId());
+
+  // 订阅项目切换：同标签页走 CustomEvent，跨标签页走 storage（见 utils/currentProject.ts）
+  useEffect(() => {
+    const refresh = () => setProjectId(getCurrentProjectId());
+    window.addEventListener(CURRENT_PROJECT_CHANGED_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(CURRENT_PROJECT_CHANGED_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, []);
 
   useEffect(() => {
     const withBadge = routes.filter((r) => r.menu?.badge);
@@ -158,7 +172,11 @@ function useMenuBadges(routes: EditionExtraRoute[]): Record<string, number> {
         const b = r.menu?.badge;
         if (!b) continue;
         try {
-          const data = await request<Record<string, unknown>>({ method: 'GET', path: b.endpoint });
+          // 拼当前项目：角标按项目口径统计，未选项目时保持租户级（不过滤）
+          const path = projectId
+            ? `${b.endpoint}${b.endpoint.includes('?') ? '&' : '?'}projectId=${projectId}`
+            : b.endpoint;
+          const data = await request<Record<string, unknown>>({ method: 'GET', path });
           const val = Number((data as Record<string, unknown>)[b.field] ?? 0);
           if (alive) setBadges((prev) => ({ ...prev, [r.path]: Number.isFinite(val) ? val : 0 }));
         } catch {
@@ -174,7 +192,7 @@ function useMenuBadges(routes: EditionExtraRoute[]): Record<string, number> {
       alive = false;
       clearInterval(t);
     };
-  }, [routes]);
+  }, [routes, projectId]);
 
   return badges;
 }
